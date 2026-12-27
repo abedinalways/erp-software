@@ -1,0 +1,24 @@
+[project]
+name = "expotrims-analytics"
+version = "0.1.0"
+description = "ExpoTrims Enterprise ERP Analytics, Costing & Bulk Excel Engine (FastAPI + Pandas)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pandas>=2.2.3",
+    "openpyxl>=3.1.5",
+    "pydantic-settings>=2.7.0",
+    "sqlalchemy>=2.0.36",
+    "asyncpg>=0.30.0",
+    "redis>=5.2.0",
+    "httpx>=0.28.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
