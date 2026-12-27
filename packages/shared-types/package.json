@@ -1,0 +1,19 @@
+{
+  "name": "@expotrims/shared-types",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared garments trims domain enums, UOM rules, RBAC permissions, and API envelopes",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\""
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}

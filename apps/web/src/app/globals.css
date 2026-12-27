@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  --erp-accent: #1d4ed8;
+  --erp-accent-soft: #eff6ff;
+  --erp-surface: #ffffff;
+  --erp-canvas: #f8fafc;
+  --erp-border: #e2e8f0;
+  --erp-text: #0f172a;
+  --erp-muted: #475569;
+}
+
+[data-skin="mill"] {
+  --erp-accent: #0f766e;
+  --erp-accent-soft: #f0fdfa;
+}
+
+[data-skin="swatch"] {
+  --erp-accent: #7c3aed;
+  --erp-accent-soft: #f5f3ff;
+}
+
+[data-skin="loom"] {
+  --erp-accent: #b45309;
+  --erp-accent-soft: #fffbeb;
+}
+
+body {
+  background-color: var(--erp-canvas);
+  color: var(--erp-text);
+  font-feature-settings: "tnum" 1, "cv02" 1;
+}
