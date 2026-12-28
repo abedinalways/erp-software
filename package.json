@@ -8,11 +8,11 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "build": "pnpm --filter @expotrims/shared-types build && pnpm --filter @expotrims/api build && pnpm --filter @expotrims/web build",
+    "build": "node init && pnpm --filter @expotrims/shared-types build && pnpm --filter @expotrims/api build && pnpm --filter @expotrims/web build",
     "typecheck": "pnpm --filter @expotrims/shared-types build && pnpm -r run typecheck",
     "test": "pnpm --filter @expotrims/api test",
-    "dev:api": "pnpm --filter @expotrims/api dev",
-    "dev:web": "pnpm --filter @expotrims/web dev",
+    "dev:api": "node init && pnpm --filter @expotrims/api dev",
+    "dev:web": "node init && pnpm --filter @expotrims/web dev",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,json,md,yml,yaml}\"",
     "prepare": "node -e \"if (require('fs').existsSync('.git')) { try { require('child_process').execSync('pnpm exec husky', { stdio: 'inherit' }); } catch {} }\""
   },

@@ -24,6 +24,21 @@ enum CurrencyCode {
   BDT
 }
 
+enum CompanyStatus {
+  ACTIVE
+  INACTIVE
+  BLACKLISTED
+}
+
+enum SampleStatus {
+  REQUESTED
+  IN_DEVELOPMENT
+  SUBMITTED
+  APPROVED
+  REVISION_NEEDED
+  REJECTED
+}
+
 model Organization {
   id                String       @id @default(cuid())
   name              String
@@ -63,8 +78,10 @@ model User {
   updatedAt         DateTime         @updatedAt
   deletedAt         DateTime?
 
-  sessions  RefreshSession[]
-  auditLogs AuditLog[]       @relation("AuditActor")
+  sessions          RefreshSession[]
+  auditLogs         AuditLog[]       @relation("AuditActor")
+  assignedCompanies Company[]        @relation("CompanyMarketingOfficer")
+  requestedSamples  SampleRequest[]  @relation("SampleRequester")
 
   @@index([rolePreset, isActive])
   @@index([deletedAt])
@@ -125,6 +142,8 @@ model ItemCatalogue {
   updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
 
+  sampleRequests SampleRequest[]
+
   @@index([category, isActive])
   @@index([deletedAt])
   @@map("item_catalogues")
@@ -146,4 +165,78 @@ model RawMaterialCatalogue {
 
   @@index([isActive, deletedAt])
   @@map("raw_material_catalogues")
+}
+
+model Company {
+  id                 String        @id @default(cuid())
+  name               String
+  country            String        @default("Bangladesh")
+  website            String?
+  address            String?
+  creditLimitUsd     Decimal?      @db.Decimal(14, 2)
+  status             CompanyStatus @default(ACTIVE)
+  marketingOfficerId String?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  deletedAt          DateTime?
+
+  marketingOfficer User?            @relation("CompanyMarketingOfficer", fields: [marketingOfficerId], references: [id], onDelete: SetNull)
+  contacts         CompanyContact[]
+  sampleRequests   SampleRequest[]
+
+  @@index([status, deletedAt])
+  @@index([marketingOfficerId])
+  @@map("companies")
+}
+
+model CompanyContact {
+  id          String   @id @default(cuid())
+  companyId   String
+  name        String
+  designation String?
+  phone       String
+  email       String?
+  isPrimary   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  company        Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  sampleRequests SampleRequest[]
+
+  @@index([companyId, isPrimary])
+  @@map("company_contacts")
+}
+
+model SampleRequest {
+  id              String       @id @default(cuid())
+  sampleNumber    String       @unique
+  companyId       String
+  contactId       String?
+  itemCatalogueId String?
+  itemName        String
+  endBuyer        String?
+  styleNumber     String?
+  color           String?
+  measurement     String?
+  uom             String       @default("yard")
+  quantity        Decimal      @db.Decimal(14, 2)
+  materialCostUsd Decimal      @default(0) @db.Decimal(14, 4)
+  overheadCostUsd Decimal      @default(0) @db.Decimal(14, 4)
+  quotedRateUsd   Decimal      @default(0) @db.Decimal(14, 4)
+  status          SampleStatus @default(REQUESTED)
+  targetDate      DateTime?
+  remarks         String?
+  requestedById   String
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  deletedAt       DateTime?
+
+  company       Company         @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  contact       CompanyContact? @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  itemCatalogue ItemCatalogue?  @relation(fields: [itemCatalogueId], references: [id], onDelete: SetNull)
+  requestedBy   User            @relation("SampleRequester", fields: [requestedById], references: [id], onDelete: Restrict)
+
+  @@index([companyId, status])
+  @@index([requestedById, status])
+  @@index([deletedAt])
+  @@map("sample_requests")
 }
