@@ -111,3 +111,39 @@ model AuditLog {
   @@index([createdAt])
   @@map("audit_logs")
 }
+
+model ItemCatalogue {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  name        String
+  category    String
+  defaultUom  String    @default("pcs")
+  description String?
+  specFields  Json      @default("[]")
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  @@index([category, isActive])
+  @@index([deletedAt])
+  @@map("item_catalogues")
+}
+
+model RawMaterialCatalogue {
+  id               String    @id @default(cuid())
+  code             String    @unique
+  name             String
+  countSpec        String?
+  defaultUom       String    @default("kg")
+  reorderLevel     Decimal   @default(0) @db.Decimal(14, 4)
+  trackColorAndLot Boolean   @default(true)
+  description      String?
+  isActive         Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  deletedAt        DateTime?
+
+  @@index([isActive, deletedAt])
+  @@map("raw_material_catalogues")
+}
