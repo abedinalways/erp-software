@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
+import { AuthBootstrapper } from '@/components/auth/auth-bootstrapper';
 import { StoreProvider } from '@/store/provider';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: 'ExpoTrims Enterprise ERP',
   description:
-    'Modern, secure Garments Trims & Accessories ERP for ExpoTrims House.',
+    'Garments Trims & Accessories Enterprise ERP for ExpoTrims House.',
 };
 
 export default function RootLayout({
@@ -16,7 +17,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="min-h-screen antialiased">
-        <StoreProvider>{children}</StoreProvider>
+        <StoreProvider>
+          <AuthBootstrapper>{children}</AuthBootstrapper>
+        </StoreProvider>
       </body>
     </html>
   );

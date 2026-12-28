@@ -5,26 +5,15 @@ import {
   type FetchArgs,
   type FetchBaseQueryError,
 } from '@reduxjs/toolkit/query/react';
+import type { ApiSuccessResponse, AuthTokenResponse } from '@expotrims/shared-types';
 import { Mutex } from 'async-mutex';
+import { clearAuth, setCredentials } from '../slices/auth.slice';
+import { getInMemoryAccessToken } from './token-store';
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1';
 
 const refreshMutex = new Mutex();
-
-/**
- * In-memory access token holder (Phase 1 wires auth slice + silent refresh).
- * Never stores raw JWTs in localStorage to prevent XSS session hijacking.
- */
-let inMemoryAccessToken: string | null = null;
-
-export function setInMemoryAccessToken(token: string | null): void {
-  inMemoryAccessToken = token;
-}
-
-export function getInMemoryAccessToken(): string | null {
-  return inMemoryAccessToken;
-}
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: API_BASE_URL,
@@ -46,7 +35,11 @@ const baseQueryWithReauth: BaseQueryFn<
   await refreshMutex.waitForUnlock();
   let result = await rawBaseQuery(args, api, extraOptions);
 
-  if (result.error && result.error.status === 401) {
+  const requestUrl = typeof args === 'string' ? args : args.url;
+  const isAuthBypassRoute =
+    requestUrl.startsWith('/auth/login') || requestUrl.startsWith('/auth/refresh');
+
+  if (result.error && result.error.status === 401 && !isAuthBypassRoute) {
     if (!refreshMutex.isLocked()) {
       const release = await refreshMutex.acquire();
       try {
@@ -56,15 +49,15 @@ const baseQueryWithReauth: BaseQueryFn<
           extraOptions,
         );
 
-        const refreshData = refreshResult.data as
-          | { success: true; data: { accessToken?: string } }
+        const refreshBody = refreshResult.data as
+          | ApiSuccessResponse<AuthTokenResponse>
           | undefined;
 
-        if (refreshData?.data?.accessToken) {
-          setInMemoryAccessToken(refreshData.data.accessToken);
+        if (refreshBody?.data?.accessToken && refreshBody.data.user) {
+          api.dispatch(setCredentials(refreshBody.data));
           result = await rawBaseQuery(args, api, extraOptions);
         } else {
-          setInMemoryAccessToken(null);
+          api.dispatch(clearAuth());
         }
       } finally {
         release();
@@ -81,6 +74,7 @@ const baseQueryWithReauth: BaseQueryFn<
 export const ERP_TAG_TYPES = [
   'Health',
   'Auth',
+  'Sessions',
   'Dashboard',
   'Companies',
   'Samples',
