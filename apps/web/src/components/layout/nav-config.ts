@@ -1,6 +1,8 @@
 import { PERMISSIONS, type PermissionKey } from '@expotrims/shared-types';
 import {
   Boxes,
+  Building2,
+  FlaskConical,
   Layers,
   LayoutDashboard,
   ScrollText,
@@ -32,6 +34,25 @@ export const ERP_NAV_GROUPS: readonly NavGroup[] = [
         href: '/',
         icon: LayoutDashboard,
         keywords: ['home', 'overview', 'workspace'],
+      },
+    ],
+  },
+  {
+    title: 'Sales & Marketing',
+    items: [
+      {
+        label: 'Buyer Companies',
+        href: '/companies',
+        icon: Building2,
+        permission: PERMISSIONS.COMPANIES_VIEW,
+        keywords: ['buyers', 'garments', 'factories', 'merchandisers', 'crm'],
+      },
+      {
+        label: 'Samples & Costing',
+        href: '/samples',
+        icon: FlaskConical,
+        permission: PERMISSIONS.SAMPLES_VIEW,
+        keywords: ['sample', 'costing', 'quotation', 'margin', 'marketing'],
       },
     ],
   },
@@ -87,6 +108,8 @@ export const ERP_NAV_GROUPS: readonly NavGroup[] = [
 
 export const ROUTE_TITLES: Record<string, string> = {
   '/': 'Dashboard',
+  '/companies': 'Buyer Companies',
+  '/samples': 'Samples & Costing',
   '/item-catalogue': 'Item Catalogue',
   '/rm-catalogue': 'Raw Material Catalogue',
   '/employees': 'Employees & RBAC',
