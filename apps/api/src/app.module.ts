@@ -5,12 +5,14 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { CataloguesModule } from './catalogues/catalogues.module';
+import { CompaniesModule } from './companies/companies.module';
 import { validateEnv } from './config/env.validation';
 import { EmployeesModule } from './employees/employees.module';
 import { HealthModule } from './health/health.module';
 import { OrganizationModule } from './organization/organization.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RedisModule } from './redis/redis.module';
+import { SamplesModule } from './samples/samples.module';
 
 @Module({
   imports: [
@@ -33,6 +35,8 @@ import { RedisModule } from './redis/redis.module';
     OrganizationModule,
     EmployeesModule,
     CataloguesModule,
+    CompaniesModule,
+    SamplesModule,
     HealthModule,
   ],
   providers: [
