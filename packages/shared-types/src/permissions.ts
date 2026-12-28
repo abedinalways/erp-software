@@ -1,10 +1,8 @@
 import type { SystemRolePreset } from './enums';
 
 export const PERMISSIONS = {
-  // Dashboard
   DASHBOARD_INCOME_VIEW: 'dashboard.income_view',
 
-  // Sales & CRM
   COMPANIES_VIEW: 'companies.view',
   COMPANIES_CREATE: 'companies.create',
   COMPANIES_EDIT: 'companies.edit',
@@ -29,7 +27,6 @@ export const PERMISSIONS = {
   PI_EDIT: 'pi.edit',
   PI_DELETE: 'pi.delete',
 
-  // Production & Delivery
   PROCESSING_VIEW: 'processing.view',
   PROCESSING_ROUTE: 'processing.route',
   PROCESSING_COMPLETE: 'processing.complete',
@@ -41,7 +38,6 @@ export const PERMISSIONS = {
   DELIVERY_CHALLAN_CREATE: 'delivery.challan_create',
   DELIVERY_MARK_RECEIVED: 'delivery.mark_received',
 
-  // Stock & Procurement
   INVENTORY_VIEW: 'inventory.view',
   INVENTORY_ADJUST: 'inventory.adjust',
 
@@ -63,7 +59,6 @@ export const PERMISSIONS = {
   SUPPLIERS_CREATE: 'suppliers.create',
   SUPPLIERS_EDIT: 'suppliers.edit',
 
-  // Commercial & Banking
   LC_VIEW: 'lc.view',
   LC_CREATE: 'lc.create',
   LC_EDIT: 'lc.edit',
@@ -82,7 +77,6 @@ export const PERMISSIONS = {
   BANK_ACCOUNTS_TRANSFER: 'bank_accounts.transfer',
   BANK_ACCOUNTS_DELETE: 'bank_accounts.delete',
 
-  // Accounts & Finance
   RECEIVABLES_VIEW: 'receivables.view',
   PAYABLES_VIEW: 'payables.view',
 
@@ -98,11 +92,9 @@ export const PERMISSIONS = {
   EXPENSES_EDIT: 'expenses.edit',
   EXPENSES_DELETE: 'expenses.delete',
 
-  // Analytics & Reports
   REPORTS_VIEW: 'reports.view',
   REPORTS_EXPORT: 'reports.export',
 
-  // Administration
   CATALOGUE_MANAGE: 'catalogue.manage',
   EMPLOYEES_VIEW: 'employees.view',
   EMPLOYEES_MANAGE: 'employees.manage',

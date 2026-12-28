@@ -9,10 +9,6 @@ export const CURRENCY_META: Record<
   BDT: { symbol: '৳', name: 'Bangladeshi Taka', defaultPrecision: 2 },
 };
 
-/**
- * Complete Garments Trims & Accessories Units of Measure.
- * Prevents legacy ERP bugs where yard/gross/kg were collapsed into "pcs".
- */
 export const TRIM_UOMS = [
   'pcs',
   'dozen',
@@ -35,7 +31,6 @@ export interface TrimUomMeta {
   readonly label: string;
   readonly shortLabel: string;
   readonly category: 'count' | 'length' | 'weight' | 'packaging';
-  /** Piece conversion factor when unit represents a fixed count of pieces. */
   readonly piecesPerUnit?: number;
 }
 
@@ -61,10 +56,6 @@ export const TRIM_UOM_LABELS: Record<TrimUom, TrimUomMeta> = {
   set: { label: 'Set', shortLabel: 'set', category: 'count' },
 };
 
-/**
- * Separates LC-eligible banking accounts from Cash and MFS (bKash/Nagad/Rocket),
- * fixing the legacy bug where bKash wallets polluted LC Proforma Invoice dropdowns.
- */
 export const FINANCIAL_ACCOUNT_TYPES = [
   'BANK',
   'OVERDRAFT',
@@ -134,9 +125,6 @@ export const LC_STAGES = [
 ] as const;
 export type LcStage = (typeof LC_STAGES)[number];
 
-/**
- * Includes COMMERCIAL and PRODUCTION role presets that were missing in legacy ERP.
- */
 export const SYSTEM_ROLE_PRESETS = [
   'SUPER_ADMIN',
   'ADMIN',

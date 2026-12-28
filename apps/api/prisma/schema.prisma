@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SystemRolePreset {
+  SUPER_ADMIN
+  ADMIN
+  MARKETING
+  COMMERCIAL
+  PRODUCTION
+  INVENTORY
+  ACCOUNTS
+  DELIVERY
+  EMPLOYEE
+}
+
+enum CurrencyCode {
+  USD
+  BDT
+}
+
+model Organization {
+  id                String       @id @default(cuid())
+  name              String
+  tagline           String?
+  headOfficeAddress String?
+  factoryAddress    String?
+  phone             String?
+  email             String?
+  website           String?
+  binNumber         String?
+  ercNumber         String?
+  orderPrefix       String       @default("ORD")
+  piPrefix          String       @default("PI")
+  billPrefix        String       @default("BILL")
+  defaultCurrency   CurrencyCode @default(USD)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@map("organizations")
+}
+
+model User {
+  id                String           @id @default(cuid())
+  email             String           @unique
+  passwordHash      String
+  fullName          String
+  phone             String?
+  department        String?
+  designation       String?
+  rolePreset        SystemRolePreset @default(EMPLOYEE)
+  customPermissions String[]         @default([])
+  isActive          Boolean          @default(true)
+  isBlocked         Boolean          @default(false)
+  tokenVersion      Int              @default(0)
+  lastLoginAt       DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  deletedAt         DateTime?
+
+  sessions  RefreshSession[]
+  auditLogs AuditLog[]       @relation("AuditActor")
+
+  @@index([rolePreset, isActive])
+  @@index([deletedAt])
+  @@map("users")
+}
+
+model RefreshSession {
+  id           String    @id @default(cuid())
+  userId       String
+  familyId     String
+  tokenHash    String    @unique
+  userAgent    String?
+  ipAddress    String?
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?
+  createdAt    DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_sessions")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorEmail String?
+  action     String
+  entityType String
+  entityId   String?
+  before     Json?
+  after      Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

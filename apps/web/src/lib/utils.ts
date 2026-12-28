@@ -11,10 +11,6 @@ export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }
 
-/**
- * Formats USD/BDT amounts with explicit decimal precision.
- * Preserves 4-decimal trims unit pricing (e.g., $0.0800, $0.0125) on screen.
- */
 export function formatTrimMoney(
   amount: number | string,
   currency: Currency,
@@ -23,7 +19,7 @@ export function formatTrimMoney(
   const numeric = typeof amount === 'string' ? Number(amount) : amount;
   const safeValue = Number.isFinite(numeric) ? numeric : 0;
   const meta = CURRENCY_META[currency];
-  const digits = precision ?? (currency === 'USD' ? 2 : 2);
+  const digits = precision ?? 2;
 
   const formatted = new Intl.NumberFormat('en-US', {
     minimumFractionDigits: digits,
@@ -33,10 +29,6 @@ export function formatTrimMoney(
   return `${meta.symbol}${formatted}`;
 }
 
-/**
- * Aggregates quantities strictly grouped by TrimUom.
- * Eliminates the legacy bug where mixed UOM lines (e.g., yard + kg) were summed as "pcs".
- */
 export function summarizeByUom(
   items: ReadonlyArray<{ quantity: number; uom: TrimUom }>,
 ): string {
