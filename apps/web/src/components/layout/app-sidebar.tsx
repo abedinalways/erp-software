@@ -22,11 +22,11 @@ export function AppSidebar() {
   return (
     <aside
       className={cn(
-        'flex shrink-0 flex-col border-r border-slate-200/80 bg-white transition-all duration-200',
+        'flex h-full shrink-0 flex-col overflow-hidden border-r border-slate-200/80 bg-white transition-all duration-200',
         collapsed ? 'w-[72px]' : 'w-64',
       )}
     >
-      <div className="flex h-16 items-center gap-3 border-b border-slate-100 px-4">
+      <div className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-100 px-4">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--erp-accent)] text-xs font-bold tracking-wider text-white shadow-xs">
           ET
         </div>
@@ -42,7 +42,7 @@ export function AppSidebar() {
         )}
       </div>
 
-      <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4">
+      <nav className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-4">
         {ERP_NAV_GROUPS.map((group) => {
           const visibleItems = group.items.filter(
             (item) =>
