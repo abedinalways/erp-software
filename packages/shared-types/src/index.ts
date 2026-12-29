@@ -4,3 +4,4 @@ export * from './api-response';
 export * from './auth';
 export * from './admin';
 export * from './crm';
+export * from './sales';
