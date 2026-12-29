@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AccountsModule } from './accounts/accounts.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { BankingModule } from './banking/banking.module';
@@ -12,6 +13,7 @@ import { validateEnv } from './config/env.validation';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { DeliveryModule } from './delivery/delivery.module';
 import { EmployeesModule } from './employees/employees.module';
+import { ExpensesModule } from './expenses/expenses.module';
 import { HealthModule } from './health/health.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { LcModule } from './lc/lc.module';
@@ -23,6 +25,7 @@ import { ProformaInvoicesModule } from './proforma-invoices/pi.module';
 import { PurchasesModule } from './purchases/purchases.module';
 import { RedisModule } from './redis/redis.module';
 import { SamplesModule } from './samples/samples.module';
+import { SupplierBillsModule } from './supplier-bills/supplier-bills.module';
 import { SuppliersModule } from './suppliers/suppliers.module';
 
 @Module({
@@ -58,6 +61,9 @@ import { SuppliersModule } from './suppliers/suppliers.module';
     BankingModule,
     LcModule,
     BillsModule,
+    AccountsModule,
+    SupplierBillsModule,
+    ExpensesModule,
     DashboardModule,
     HealthModule,
   ],
