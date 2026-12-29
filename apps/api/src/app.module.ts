@@ -7,12 +7,14 @@ import { AuthModule } from './auth/auth.module';
 import { CataloguesModule } from './catalogues/catalogues.module';
 import { CompaniesModule } from './companies/companies.module';
 import { validateEnv } from './config/env.validation';
+import { DeliveryModule } from './delivery/delivery.module';
 import { EmployeesModule } from './employees/employees.module';
 import { HealthModule } from './health/health.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { OrdersModule } from './orders/orders.module';
 import { OrganizationModule } from './organization/organization.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ProductionModule } from './production/production.module';
 import { ProformaInvoicesModule } from './proforma-invoices/pi.module';
 import { PurchasesModule } from './purchases/purchases.module';
 import { RedisModule } from './redis/redis.module';
@@ -47,6 +49,8 @@ import { SuppliersModule } from './suppliers/suppliers.module';
     SuppliersModule,
     InventoryModule,
     PurchasesModule,
+    ProductionModule,
+    DeliveryModule,
     HealthModule,
   ],
   providers: [
