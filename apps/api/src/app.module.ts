@@ -9,12 +9,15 @@ import { CompaniesModule } from './companies/companies.module';
 import { validateEnv } from './config/env.validation';
 import { EmployeesModule } from './employees/employees.module';
 import { HealthModule } from './health/health.module';
+import { InventoryModule } from './inventory/inventory.module';
 import { OrdersModule } from './orders/orders.module';
 import { OrganizationModule } from './organization/organization.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProformaInvoicesModule } from './proforma-invoices/pi.module';
+import { PurchasesModule } from './purchases/purchases.module';
 import { RedisModule } from './redis/redis.module';
 import { SamplesModule } from './samples/samples.module';
+import { SuppliersModule } from './suppliers/suppliers.module';
 
 @Module({
   imports: [
@@ -41,6 +44,9 @@ import { SamplesModule } from './samples/samples.module';
     SamplesModule,
     OrdersModule,
     ProformaInvoicesModule,
+    SuppliersModule,
+    InventoryModule,
+    PurchasesModule,
     HealthModule,
   ],
   providers: [

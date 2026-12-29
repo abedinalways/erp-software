@@ -56,6 +56,29 @@ enum OrderPriority {
   URGENT
 }
 
+enum SupplierStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum PurchaseKind {
+  RAW_MATERIAL
+  FINISHED_ITEM
+}
+
+enum PurchaseStatus {
+  PENDING
+  ORDERED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
+enum StockDirection {
+  IN
+  OUT
+}
+
 model Organization {
   id                String       @id @default(cuid())
   name              String
@@ -162,8 +185,10 @@ model ItemCatalogue {
   updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
 
-  sampleRequests  SampleRequest[]
-  salesOrderItems SalesOrderItem[]
+  sampleRequests    SampleRequest[]
+  salesOrderItems   SalesOrderItem[]
+  finishedStocks    FinishedGoodsStock[]
+  purchaseItems     PurchaseOrderItem[]
 
   @@index([category, isActive])
   @@index([deletedAt])
@@ -183,6 +208,9 @@ model RawMaterialCatalogue {
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
   deletedAt        DateTime?
+
+  stockLots     RawMaterialLot[]
+  purchaseItems PurchaseOrderItem[]
 
   @@index([isActive, deletedAt])
   @@map("raw_material_catalogues")
@@ -382,4 +410,168 @@ model ProformaInvoiceOrder {
   @@unique([piId, orderId])
   @@index([orderId])
   @@map("proforma_invoice_orders")
+}
+
+model Supplier {
+  id            String         @id @default(cuid())
+  name          String
+  contactPerson String?
+  phone         String?
+  email         String?
+  address       String?
+  leadTimeDays  Int?
+  rating        Int?
+  status        SupplierStatus @default(ACTIVE)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  deletedAt     DateTime?
+
+  purchaseOrders PurchaseOrder[]
+
+  @@index([status, deletedAt])
+  @@map("suppliers")
+}
+
+model RawMaterialLot {
+  id             String   @id @default(cuid())
+  rmCatalogueId  String
+  color          String   @default("Natural")
+  dyeLot         String   @default("STD")
+  uom            String   @default("kg")
+  quantityOnHand Decimal  @default(0) @db.Decimal(14, 4)
+  updatedAt      DateTime @updatedAt
+  createdAt      DateTime @default(now())
+
+  rmCatalogue RawMaterialCatalogue @relation(fields: [rmCatalogueId], references: [id], onDelete: Restrict)
+  movements   StockMovement[]
+
+  @@unique([rmCatalogueId, color, dyeLot])
+  @@index([rmCatalogueId])
+  @@map("raw_material_lots")
+}
+
+model FinishedGoodsStock {
+  id              String   @id @default(cuid())
+  itemCatalogueId String?
+  itemName        String
+  color           String?
+  measurement     String?
+  uom             String   @default("pcs")
+  quantityOnHand  Decimal  @default(0) @db.Decimal(14, 2)
+  updatedAt       DateTime @updatedAt
+  createdAt       DateTime @default(now())
+
+  itemCatalogue ItemCatalogue? @relation(fields: [itemCatalogueId], references: [id], onDelete: SetNull)
+
+  @@index([itemName])
+  @@map("finished_goods_stocks")
+}
+
+model StockMovement {
+  id            String         @id @default(cuid())
+  rmLotId       String?
+  direction     StockDirection
+  quantity      Decimal        @db.Decimal(14, 4)
+  reason        String?
+  referenceCode String?
+  actorId       String?
+  createdAt     DateTime       @default(now())
+
+  rmLot RawMaterialLot? @relation(fields: [rmLotId], references: [id], onDelete: SetNull)
+
+  @@index([rmLotId, createdAt])
+  @@map("stock_movements")
+}
+
+model WastageEntry {
+  id                String   @id @default(cuid())
+  itemName          String
+  color             String?
+  uom               String   @default("kg")
+  quantityAvailable Decimal  @default(0) @db.Decimal(14, 2)
+  note              String?
+  updatedAt         DateTime @updatedAt
+  createdAt         DateTime @default(now())
+
+  sales WastageSale[]
+
+  @@map("wastage_entries")
+}
+
+model WastageSale {
+  id            String   @id @default(cuid())
+  wastageId     String
+  buyerName     String
+  quantitySold  Decimal  @db.Decimal(14, 2)
+  saleAmountBdt Decimal  @db.Decimal(14, 2)
+  note          String?
+  createdAt     DateTime @default(now())
+
+  wastage WastageEntry @relation(fields: [wastageId], references: [id], onDelete: Cascade)
+
+  @@index([wastageId])
+  @@map("wastage_sales")
+}
+
+model PurchaseOrder {
+  id           String         @id @default(cuid())
+  poNumber     String         @unique
+  kind         PurchaseKind
+  supplierId   String
+  currency     CurrencyCode   @default(BDT)
+  status       PurchaseStatus @default(PENDING)
+  expectedDate DateTime?
+  totalAmount  Decimal        @default(0) @db.Decimal(14, 2)
+  notes        String?
+  createdById  String
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  deletedAt    DateTime?
+
+  supplier Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  items    PurchaseOrderItem[]
+  receipts GoodsReceipt[]
+
+  @@index([supplierId, status])
+  @@index([deletedAt])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id               String  @id @default(cuid())
+  purchaseOrderId  String
+  rmCatalogueId    String?
+  itemCatalogueId  String?
+  itemName         String
+  color            String?
+  dyeLot           String?
+  uom              String  @default("kg")
+  quantityOrdered  Decimal @db.Decimal(14, 2)
+  quantityReceived Decimal @default(0) @db.Decimal(14, 2)
+  unitPrice        Decimal @db.Decimal(14, 4)
+  lineTotal        Decimal @db.Decimal(14, 2)
+
+  purchaseOrder PurchaseOrder         @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  rmCatalogue   RawMaterialCatalogue? @relation(fields: [rmCatalogueId], references: [id], onDelete: SetNull)
+  itemCatalogue ItemCatalogue?        @relation(fields: [itemCatalogueId], references: [id], onDelete: SetNull)
+
+  @@index([purchaseOrderId])
+  @@map("purchase_order_items")
+}
+
+model GoodsReceipt {
+  id              String   @id @default(cuid())
+  grnNumber       String   @unique
+  purchaseOrderId String
+  receivedAmount  Decimal  @db.Decimal(14, 2)
+  currency        CurrencyCode @default(BDT)
+  isBilled        Boolean  @default(false)
+  note            String?
+  receivedById    String
+  createdAt       DateTime @default(now())
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+
+  @@index([purchaseOrderId, isBilled])
+  @@map("goods_receipts")
 }
