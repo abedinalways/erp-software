@@ -2,6 +2,7 @@ import { PERMISSIONS, type PermissionKey } from '@expotrims/shared-types';
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  BarChart3,
   Boxes,
   Building2,
   Factory,
@@ -153,6 +154,13 @@ export const ERP_NAV_GROUPS: readonly NavGroup[] = [
         permission: PERMISSIONS.EXPENSES_VIEW,
         keywords: ['expense', 'rent', 'salary', 'utility', 'overhead'],
       },
+      {
+        label: 'MIS Reports & Export',
+        href: '/reports',
+        icon: BarChart3,
+        permission: PERMISSIONS.REPORTS_VIEW,
+        keywords: ['mis', 'analytics', 'profitability', 'excel', 'csv', 'export'],
+      },
     ],
   },
   {
@@ -260,6 +268,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   '/receivables': 'Buyer Receivables & Aging',
   '/payables': 'Supplier Payables & Bills',
   '/expenses': 'Monthly Expenses & Analytics',
+  '/reports': 'Executive MIS Reports & Export',
   '/raw-materials': 'Raw Material Stock',
   '/inventory': 'Finished Goods Inventory',
   '/wastage': 'Wastage & Scrap Sales',

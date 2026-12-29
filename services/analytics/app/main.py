@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
-from app.routers import health
+from app.routers import health, reports
 
 import utils.transport
 import utils.session
@@ -14,7 +14,7 @@ app = FastAPI(
         "High-performance Pandas-powered MIS reporting, Job Costing, AR/AP aging, "
         "and bulk Excel import/export service for ExpoTrims Enterprise ERP."
     ),
-    version="0.1.0",
+    version="1.0.0",
     docs_url="/api/analytics/docs" if settings.environment != "production" else None,
     openapi_url="/api/analytics/openapi.json" if settings.environment != "production" else None,
 )
@@ -28,3 +28,4 @@ app.add_middleware(
 )
 
 app.include_router(health.router, prefix="/api/analytics")
+app.include_router(reports.router, prefix="/api/analytics")

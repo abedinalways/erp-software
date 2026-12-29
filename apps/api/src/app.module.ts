@@ -24,6 +24,7 @@ import { ProductionModule } from './production/production.module';
 import { ProformaInvoicesModule } from './proforma-invoices/pi.module';
 import { PurchasesModule } from './purchases/purchases.module';
 import { RedisModule } from './redis/redis.module';
+import { ReportsModule } from './reports/reports.module';
 import { SamplesModule } from './samples/samples.module';
 import { SupplierBillsModule } from './supplier-bills/supplier-bills.module';
 import { SuppliersModule } from './suppliers/suppliers.module';
@@ -64,6 +65,7 @@ import { SuppliersModule } from './suppliers/suppliers.module';
     AccountsModule,
     SupplierBillsModule,
     ExpensesModule,
+    ReportsModule,
     DashboardModule,
     HealthModule,
   ],
