@@ -39,6 +39,23 @@ enum SampleStatus {
   REJECTED
 }
 
+enum OrderStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+enum OrderPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
 model Organization {
   id                String       @id @default(cuid())
   name              String
@@ -79,9 +96,12 @@ model User {
   deletedAt         DateTime?
 
   sessions          RefreshSession[]
-  auditLogs         AuditLog[]       @relation("AuditActor")
-  assignedCompanies Company[]        @relation("CompanyMarketingOfficer")
-  requestedSamples  SampleRequest[]  @relation("SampleRequester")
+  auditLogs         AuditLog[]           @relation("AuditActor")
+  assignedCompanies Company[]            @relation("CompanyMarketingOfficer")
+  requestedSamples  SampleRequest[]      @relation("SampleRequester")
+  createdOrders     SalesOrder[]         @relation("OrderCreator")
+  orderHistoryActs  OrderStatusHistory[] @relation("OrderHistoryActor")
+  createdPis        ProformaInvoice[]    @relation("PiCreator")
 
   @@index([rolePreset, isActive])
   @@index([deletedAt])
@@ -142,7 +162,8 @@ model ItemCatalogue {
   updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
 
-  sampleRequests SampleRequest[]
+  sampleRequests  SampleRequest[]
+  salesOrderItems SalesOrderItem[]
 
   @@index([category, isActive])
   @@index([deletedAt])
@@ -180,9 +201,11 @@ model Company {
   updatedAt          DateTime      @updatedAt
   deletedAt          DateTime?
 
-  marketingOfficer User?            @relation("CompanyMarketingOfficer", fields: [marketingOfficerId], references: [id], onDelete: SetNull)
+  marketingOfficer User?             @relation("CompanyMarketingOfficer", fields: [marketingOfficerId], references: [id], onDelete: SetNull)
   contacts         CompanyContact[]
   sampleRequests   SampleRequest[]
+  salesOrders      SalesOrder[]
+  proformaInvoices ProformaInvoice[]
 
   @@index([status, deletedAt])
   @@index([marketingOfficerId])
@@ -201,6 +224,7 @@ model CompanyContact {
 
   company        Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
   sampleRequests SampleRequest[]
+  salesOrders    SalesOrder[]
 
   @@index([companyId, isPrimary])
   @@map("company_contacts")
@@ -239,4 +263,123 @@ model SampleRequest {
   @@index([requestedById, status])
   @@index([deletedAt])
   @@map("sample_requests")
+}
+
+model SalesOrder {
+  id             String        @id @default(cuid())
+  orderNumber    String        @unique
+  companyId      String
+  contactId      String?
+  poNumber       String?
+  endBuyer       String?
+  styleNumber    String?
+  season         String?
+  jobNumber      String?
+  orderDate      DateTime      @default(now())
+  deliveryDate   DateTime?
+  priority       OrderPriority @default(MEDIUM)
+  status         OrderStatus   @default(DRAFT)
+  totalAmountUsd Decimal       @default(0) @db.Decimal(14, 2)
+  remarks        String?
+  createdById    String
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  deletedAt      DateTime?
+
+  company   Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  contact   CompanyContact?        @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  createdBy User                   @relation("OrderCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  items     SalesOrderItem[]
+  history   OrderStatusHistory[]
+  piLinks   ProformaInvoiceOrder[]
+
+  @@index([companyId, status])
+  @@index([createdById, status])
+  @@index([deletedAt])
+  @@map("sales_orders")
+}
+
+model SalesOrderItem {
+  id              String   @id @default(cuid())
+  orderId         String
+  itemCatalogueId String?
+  itemName        String
+  color           String?
+  measurement     String?
+  uom             String   @default("yard")
+  quantity        Decimal  @db.Decimal(14, 2)
+  rateUsd         Decimal  @db.Decimal(14, 4)
+  lineTotalUsd    Decimal  @db.Decimal(14, 2)
+  readyQty        Decimal  @default(0) @db.Decimal(14, 2)
+  deliveredQty    Decimal  @default(0) @db.Decimal(14, 2)
+  sizeBreakdown   Json     @default("[]")
+  createdAt       DateTime @default(now())
+
+  order         SalesOrder     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  itemCatalogue ItemCatalogue? @relation(fields: [itemCatalogueId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@map("sales_order_items")
+}
+
+model OrderStatusHistory {
+  id         String       @id @default(cuid())
+  orderId    String
+  fromStatus OrderStatus?
+  toStatus   OrderStatus
+  note       String?
+  actorId    String
+  createdAt  DateTime     @default(now())
+
+  order SalesOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  actor User       @relation("OrderHistoryActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([orderId, createdAt])
+  @@map("order_status_histories")
+}
+
+model ProformaInvoice {
+  id               String    @id @default(cuid())
+  piNumber         String    @unique
+  companyId        String
+  piDate           DateTime  @default(now())
+  piValueUsd       Decimal   @db.Decimal(14, 2)
+  hsCode           String?
+  tolerancePercent Decimal   @default(5) @db.Decimal(5, 2)
+  ourBankName      String
+  ourBankSwift     String?
+  ourBankAccountNo String?
+  advisingBank     String
+  offerValidity    String
+  packingTerms     String    @default("Export Standard Packing.")
+  shipmentTerms    String    @default("Within 7 Days After Receiving L/C.")
+  deliveryTerms    String    @default("Our Factory Site To Buyer Warehouse.")
+  paymentTerms     String
+  documentsTerms   String    @default("Beneficiary Delivery Challans Are Instruments Of Payment.")
+  otherTerms       String?
+  createdById      String
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  deletedAt        DateTime?
+
+  company   Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  createdBy User                   @relation("PiCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  orders    ProformaInvoiceOrder[]
+
+  @@index([companyId, deletedAt])
+  @@map("proforma_invoices")
+}
+
+model ProformaInvoiceOrder {
+  id        String   @id @default(cuid())
+  piId      String
+  orderId   String
+  createdAt DateTime @default(now())
+
+  pi    ProformaInvoice @relation(fields: [piId], references: [id], onDelete: Cascade)
+  order SalesOrder      @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@unique([piId, orderId])
+  @@index([orderId])
+  @@map("proforma_invoice_orders")
 }
