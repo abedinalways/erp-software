@@ -79,6 +79,21 @@ enum StockDirection {
   OUT
 }
 
+enum ProductionStatus {
+  QUEUED
+  IN_PRODUCTION
+  ON_HOLD
+  MATERIAL_SHORTAGE
+  PARTIAL_COMPLETED
+  COMPLETED
+  CANCELLED
+}
+
+enum DeliveryStatus {
+  IN_TRANSIT
+  DELIVERED
+}
+
 model Organization {
   id                String       @id @default(cuid())
   name              String
@@ -234,6 +249,7 @@ model Company {
   sampleRequests   SampleRequest[]
   salesOrders      SalesOrder[]
   proformaInvoices ProformaInvoice[]
+  deliveryChallans DeliveryChallan[]
 
   @@index([status, deletedAt])
   @@index([marketingOfficerId])
@@ -345,6 +361,8 @@ model SalesOrderItem {
 
   order         SalesOrder     @relation(fields: [orderId], references: [id], onDelete: Cascade)
   itemCatalogue ItemCatalogue? @relation(fields: [itemCatalogueId], references: [id], onDelete: SetNull)
+  productionOrders ProductionOrder[]
+  deliveryItems    DeliveryChallanItem[]
 
   @@index([orderId])
   @@map("sales_order_items")
@@ -444,6 +462,7 @@ model RawMaterialLot {
 
   rmCatalogue RawMaterialCatalogue @relation(fields: [rmCatalogueId], references: [id], onDelete: Restrict)
   movements   StockMovement[]
+  productionConsumptions ProductionRmConsumption[]
 
   @@unique([rmCatalogueId, color, dyeLot])
   @@index([rmCatalogueId])
@@ -574,4 +593,87 @@ model GoodsReceipt {
 
   @@index([purchaseOrderId, isBilled])
   @@map("goods_receipts")
+}
+
+model ProductionOrder {
+  id               String           @id @default(cuid())
+  jobNumber        String           @unique
+  salesOrderItemId String?
+  itemName         String
+  color            String?
+  measurement      String?
+  uom              String           @default("yard")
+  department       String
+  machineName      String?
+  targetQty        Decimal          @db.Decimal(14, 2)
+  goodQty          Decimal          @default(0) @db.Decimal(14, 2)
+  rejectedQty      Decimal          @default(0) @db.Decimal(14, 2)
+  status           ProductionStatus @default(QUEUED)
+  targetDate       DateTime?
+  createdById      String
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  salesOrderItem SalesOrderItem?           @relation(fields: [salesOrderItemId], references: [id], onDelete: SetNull)
+  rmConsumptions ProductionRmConsumption[]
+
+  @@index([status, department])
+  @@index([salesOrderItemId])
+  @@map("production_orders")
+}
+
+model ProductionRmConsumption {
+  id                String   @id @default(cuid())
+  productionOrderId String
+  rmLotId           String
+  quantity          Decimal  @db.Decimal(14, 4)
+  note              String?
+  actorId           String
+  createdAt         DateTime @default(now())
+
+  productionOrder ProductionOrder @relation(fields: [productionOrderId], references: [id], onDelete: Cascade)
+  rmLot           RawMaterialLot  @relation(fields: [rmLotId], references: [id], onDelete: Restrict)
+
+  @@index([productionOrderId])
+  @@index([rmLotId])
+  @@map("production_rm_consumptions")
+}
+
+model DeliveryChallan {
+  id             String         @id @default(cuid())
+  challanNumber  String         @unique
+  gatePassNumber String         @unique
+  companyId      String
+  vehicleNumber  String?
+  driverName     String?
+  driverPhone    String?
+  status         DeliveryStatus @default(IN_TRANSIT)
+  isBilled       Boolean        @default(false)
+  dispatchedAt   DateTime       @default(now())
+  receivedAt     DateTime?
+  note           String?
+  createdById    String
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  company Company               @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  items   DeliveryChallanItem[]
+
+  @@index([companyId, status])
+  @@index([isBilled])
+  @@map("delivery_challans")
+}
+
+model DeliveryChallanItem {
+  id                String  @id @default(cuid())
+  challanId         String
+  salesOrderItemId  String
+  quantityDelivered Decimal @db.Decimal(14, 2)
+
+  challan        DeliveryChallan @relation(fields: [challanId], references: [id], onDelete: Cascade)
+  salesOrderItem SalesOrderItem  @relation(fields: [salesOrderItemId], references: [id], onDelete: Restrict)
+
+  @@index([challanId])
+  @@index([salesOrderItemId])
+  @@map("delivery_challan_items")
 }

@@ -6,3 +6,4 @@ export * from './admin';
 export * from './crm';
 export * from './sales';
 export * from './inventory';
+export * from './production';
