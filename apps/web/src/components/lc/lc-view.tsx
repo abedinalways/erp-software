@@ -16,13 +16,12 @@ import { LcStageModal } from './lc-stage-modal';
 type LcTab = 'ALL' | LcStatus;
 
 const LC_TABS = [
-  { value: 'ALL' as const, label: 'All L/Cs' },
-  { value: 'OPENED' as const, label: 'Opened' },
-  { value: 'AMENDED' as const, label: 'Amended' },
-  { value: 'DOCS_SUBMITTED' as const, label: 'Docs Submitted' },
+  { value: 'ALL' as const, label: 'All' },
+  { value: 'OPENED' as const, label: 'Open' },
+  { value: 'DOCS_SUBMITTED' as const, label: 'Docs from factory' },
   { value: 'ACCEPTED' as const, label: 'Accepted' },
-  { value: 'MATURED' as const, label: 'Matured' },
-  { value: 'REALIZED' as const, label: 'Realized' },
+  { value: 'MATURED' as const, label: 'Purchased' },
+  { value: 'REALIZED' as const, label: 'Settled' },
 ];
 
 export function LcView() {
@@ -148,10 +147,10 @@ export function LcView() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Commercial L/C Management
+            LC statement
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">
-            7-stage Master Back-to-Back L/C lifecycle, multi-PI linking, amendments, and bank negotiation packs.
+            Back-to-Back LC lifecycle (Open → Docs from factory → Accepted → Purchased → Settled), Multi-PI linking, amendments &amp; negotiation pack.
           </p>
         </div>
         <Button onClick={() => setCreateOpen(true)}>
