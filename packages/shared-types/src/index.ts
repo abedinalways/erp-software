@@ -9,4 +9,5 @@ export * from './inventory';
 export * from './production';
 export * from './commercial';
 export * from './accounts';
+export * from './reports';
 export * from './dashboard';
