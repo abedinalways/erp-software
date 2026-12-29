@@ -10,4 +10,5 @@ export * from './production';
 export * from './commercial';
 export * from './accounts';
 export * from './reports';
+export * from './workflow';
 export * from './dashboard';

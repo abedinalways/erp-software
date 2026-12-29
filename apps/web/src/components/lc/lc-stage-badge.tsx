@@ -2,13 +2,13 @@ import type { LcStatus } from '@expotrims/shared-types';
 import { StatusBadge } from '@/components/ui/status-badge';
 
 export const LC_STAGE_OPTIONS: { value: LcStatus; label: string }[] = [
-  { value: 'DRAFT', label: '1. Draft' },
-  { value: 'OPENED', label: '2. Opened' },
-  { value: 'AMENDED', label: '3. Amended' },
-  { value: 'DOCS_SUBMITTED', label: '4. Docs Submitted' },
-  { value: 'ACCEPTED', label: '5. Accepted' },
-  { value: 'MATURED', label: '6. Matured' },
-  { value: 'REALIZED', label: '7. Realized' },
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'OPENED', label: '1. Open' },
+  { value: 'AMENDED', label: '2. Amended' },
+  { value: 'DOCS_SUBMITTED', label: '3. Docs from factory' },
+  { value: 'ACCEPTED', label: '4. Waiting acceptance / Accepted' },
+  { value: 'MATURED', label: '5. Purchased / Matured' },
+  { value: 'REALIZED', label: '6. Settled' },
 ];
 
 const STAGE_TONE: Record<LcStatus, 'neutral' | 'warning' | 'success' | 'danger'> = {
@@ -23,12 +23,12 @@ const STAGE_TONE: Record<LcStatus, 'neutral' | 'warning' | 'success' | 'danger'>
 
 const STAGE_LABEL: Record<LcStatus, string> = {
   DRAFT: 'Draft',
-  OPENED: 'Opened',
+  OPENED: 'Open',
   AMENDED: 'Amended',
-  DOCS_SUBMITTED: 'Docs Submitted',
+  DOCS_SUBMITTED: 'Docs from factory',
   ACCEPTED: 'Accepted',
-  MATURED: 'Matured',
-  REALIZED: 'Realized',
+  MATURED: 'Purchased',
+  REALIZED: 'Settled',
 };
 
 export function LcStageBadge({ status }: { status: LcStatus }) {

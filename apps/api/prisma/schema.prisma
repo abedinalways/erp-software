@@ -94,6 +94,15 @@ enum DeliveryStatus {
   DELIVERED
 }
 
+enum ProcessingStage {
+  ORDER_RECEIVED
+  PURCHASE_PROCESSING
+  PRODUCTION_RUNNING
+  READY_FOR_DELIVERY
+  DELIVERED
+  ISSUE_AFTER_DELIVERY
+}
+
 enum AccountCategory {
   BANK
   OVERDRAFT
@@ -298,6 +307,25 @@ model Company {
   @@map("companies")
 }
 
+model BuyingHouse {
+  id            String        @id @default(cuid())
+  name          String
+  country       String        @default("Bangladesh")
+  contactPerson String?
+  phone         String?
+  email         String?
+  address       String?
+  status        CompanyStatus @default(ACTIVE)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  deletedAt     DateTime?
+
+  salesOrders SalesOrder[]
+
+  @@index([status, deletedAt])
+  @@map("buying_houses")
+}
+
 model CompanyContact {
   id          String   @id @default(cuid())
   companyId   String
@@ -356,6 +384,7 @@ model SalesOrder {
   orderNumber    String        @unique
   companyId      String
   contactId      String?
+  buyingHouseId  String?
   poNumber       String?
   endBuyer       String?
   styleNumber    String?
@@ -372,9 +401,10 @@ model SalesOrder {
   updatedAt      DateTime      @updatedAt
   deletedAt      DateTime?
 
-  company   Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  contact   CompanyContact?        @relation(fields: [contactId], references: [id], onDelete: SetNull)
-  createdBy User                   @relation("OrderCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  company     Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  contact     CompanyContact?        @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  buyingHouse BuyingHouse?           @relation(fields: [buyingHouseId], references: [id], onDelete: SetNull)
+  createdBy   User                   @relation("OrderCreator", fields: [createdById], references: [id], onDelete: Restrict)
   items     SalesOrderItem[]
   history   OrderStatusHistory[]
   piLinks   ProformaInvoiceOrder[]
@@ -396,9 +426,11 @@ model SalesOrderItem {
   quantity        Decimal  @db.Decimal(14, 2)
   rateUsd         Decimal  @db.Decimal(14, 4)
   lineTotalUsd    Decimal  @db.Decimal(14, 2)
-  readyQty        Decimal  @default(0) @db.Decimal(14, 2)
-  deliveredQty    Decimal  @default(0) @db.Decimal(14, 2)
-  sizeBreakdown   Json     @default("[]")
+  readyQty        Decimal         @default(0) @db.Decimal(14, 2)
+  deliveredQty    Decimal         @default(0) @db.Decimal(14, 2)
+  processingStage ProcessingStage @default(ORDER_RECEIVED)
+  hsCode          String?
+  sizeBreakdown   Json            @default("[]")
   createdAt       DateTime @default(now())
 
   order         SalesOrder     @relation(fields: [orderId], references: [id], onDelete: Cascade)
