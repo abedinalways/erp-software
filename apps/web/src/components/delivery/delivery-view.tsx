@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import type { DeliveryChallanRecord, DeliveryStatus } from '@expotrims/shared-types';
-import { CheckCheck, Printer, Search } from 'lucide-react';
+import { CheckCheck, Plus, Printer, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -12,6 +12,7 @@ import {
   useGetDeliveryChallansQuery,
   useMarkChallanDeliveredMutation,
 } from '@/store/api/delivery.api';
+import { ChallanFormModal } from './challan-form-modal';
 
 type DeliveryTab = 'ALL' | DeliveryStatus;
 
@@ -25,6 +26,7 @@ export function DeliveryView() {
   const [status, setStatus] = useState<DeliveryTab>('ALL');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [createOpen, setCreateOpen] = useState(false);
 
   const { data, isLoading } = useGetDeliveryChallansQuery({
     page,
@@ -114,13 +116,19 @@ export function DeliveryView() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-          Delivery Challans &amp; Gate Passes
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Track dispatched shipments, buyer receipts, and print gate passes.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Delivery Challans &amp; Gate Passes
+          </h1>
+          <p className="mt-0.5 text-sm text-slate-500">
+            Dispatch partial or full shipments, confirm buyer receipts, and print gate passes.
+          </p>
+        </div>
+        <Button type="button" onClick={() => setCreateOpen(true)}>
+          <Plus className="h-4 w-4" />
+          New Challan
+        </Button>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -132,7 +140,7 @@ export function DeliveryView() {
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder="Search challan, gate pass, or buyer..."
-            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-[var(--erp-accent)] focus:outline-none"
+            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm focus:border-[var(--erp-accent)] focus:outline-none"
           />
         </div>
       </div>
@@ -145,8 +153,10 @@ export function DeliveryView() {
         meta={data?.meta}
         onPageChange={setPage}
         emptyTitle="No delivery challans dispatched yet"
-        emptyDescription="Dispatched challans and gate passes will appear here."
+        emptyDescription="Click New Challan to dispatch approved order items with a Gate Pass."
       />
+
+      <ChallanFormModal open={createOpen} onClose={() => setCreateOpen(false)} />
     </div>
   );
 }
