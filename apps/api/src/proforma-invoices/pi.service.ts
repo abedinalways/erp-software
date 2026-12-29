@@ -6,6 +6,8 @@ import {
 } from '@nestjs/common';
 import type {
   PaginatedResult,
+  PiStatementRow,
+  PiStatementStage,
   ProformaInvoiceDetailRecord,
   ProformaInvoiceRecord,
 } from '@expotrims/shared-types';
@@ -89,6 +91,89 @@ export class ProformaInvoicesService {
         hasPreviousPage: page > 1,
       },
     };
+  }
+
+  async getStatement(): Promise<PiStatementRow[]> {
+    const pis = await this.prisma.proformaInvoice.findMany({
+      where: { deletedAt: null },
+      include: {
+        company: { select: { name: true } },
+        orders: {
+          include: {
+            order: {
+              select: {
+                orderNumber: true,
+                status: true,
+                items: { select: { quantity: true, deliveredQty: true } },
+              },
+            },
+          },
+        },
+        lcLinks: {
+          include: {
+            lc: {
+              select: {
+                lcNumber: true,
+                bills: {
+                  where: { deletedAt: null, status: { not: 'CANCELLED' } },
+                  select: {
+                    billNumber: true,
+                    totalAmount: true,
+                    paidAmount: true,
+                    status: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      orderBy: { piDate: 'desc' },
+    });
+
+    return pis.map((pi) => {
+      const lcNumbers = pi.lcLinks.map((link) => link.lc.lcNumber);
+      const bills = pi.lcLinks.flatMap((link) => link.lc.bills);
+      const billNumbers = Array.from(new Set(bills.map((b) => b.billNumber)));
+      const billedUsd = Number(
+        bills.reduce((sum, b) => sum + Number(b.totalAmount), 0).toFixed(2),
+      );
+      const paidUsd = Number(
+        bills.reduce((sum, b) => sum + Number(b.paidAmount), 0).toFixed(2),
+      );
+      const allDelivered =
+        pi.orders.length > 0 &&
+        pi.orders.every((link) =>
+          link.order.items.every(
+            (i) => Number(i.deliveredQty) >= Number(i.quantity),
+          ),
+        );
+
+      let stage: PiStatementStage = 'PI_MADE';
+      if (billedUsd > 0 && paidUsd >= billedUsd - 0.01) {
+        stage = 'PAID';
+      } else if (billedUsd > 0) {
+        stage = 'BILLED';
+      } else if (allDelivered) {
+        stage = 'DELIVERED';
+      } else if (lcNumbers.length > 0) {
+        stage = 'LC_RECEIVED';
+      }
+
+      return {
+        piId: pi.id,
+        piNumber: pi.piNumber,
+        piDate: pi.piDate.toISOString(),
+        factoryName: pi.company.name,
+        orderNumbers: pi.orders.map((link) => link.order.orderNumber),
+        piValueUsd: Number(pi.piValueUsd),
+        stage,
+        lcNumbers,
+        billNumbers,
+        billedUsd,
+        paidUsd,
+      };
+    });
   }
 
   async findById(id: string): Promise<ProformaInvoiceDetailRecord> {
