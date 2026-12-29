@@ -4,6 +4,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
+import { BankingModule } from './banking/banking.module';
+import { BillsModule } from './bills/bills.module';
 import { CataloguesModule } from './catalogues/catalogues.module';
 import { CompaniesModule } from './companies/companies.module';
 import { validateEnv } from './config/env.validation';
@@ -12,6 +14,7 @@ import { DeliveryModule } from './delivery/delivery.module';
 import { EmployeesModule } from './employees/employees.module';
 import { HealthModule } from './health/health.module';
 import { InventoryModule } from './inventory/inventory.module';
+import { LcModule } from './lc/lc.module';
 import { OrdersModule } from './orders/orders.module';
 import { OrganizationModule } from './organization/organization.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -52,6 +55,9 @@ import { SuppliersModule } from './suppliers/suppliers.module';
     PurchasesModule,
     ProductionModule,
     DeliveryModule,
+    BankingModule,
+    LcModule,
+    BillsModule,
     DashboardModule,
     HealthModule,
   ],
