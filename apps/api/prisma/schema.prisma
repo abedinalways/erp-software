@@ -94,6 +94,35 @@ enum DeliveryStatus {
   DELIVERED
 }
 
+enum AccountCategory {
+  BANK
+  OVERDRAFT
+  MFS
+  CASH
+}
+
+enum LcStatus {
+  DRAFT
+  OPENED
+  AMENDED
+  DOCS_SUBMITTED
+  ACCEPTED
+  MATURED
+  REALIZED
+}
+
+enum BillType {
+  LC_COMMERCIAL
+  CASH_INVOICE
+}
+
+enum BillStatus {
+  UNPAID
+  PARTIAL
+  PAID
+  CANCELLED
+}
+
 model Organization {
   id                String       @id @default(cuid())
   name              String
@@ -250,6 +279,8 @@ model Company {
   salesOrders      SalesOrder[]
   proformaInvoices ProformaInvoice[]
   deliveryChallans DeliveryChallan[]
+  lettersOfCredit  LetterOfCredit[]
+  buyerBills       BuyerBill[]
 
   @@index([status, deletedAt])
   @@index([marketingOfficerId])
@@ -411,6 +442,7 @@ model ProformaInvoice {
   company   Company                @relation(fields: [companyId], references: [id], onDelete: Restrict)
   createdBy User                   @relation("PiCreator", fields: [createdById], references: [id], onDelete: Restrict)
   orders    ProformaInvoiceOrder[]
+  lcLinks   LetterOfCreditPi[]
 
   @@index([companyId, deletedAt])
   @@map("proforma_invoices")
@@ -656,8 +688,9 @@ model DeliveryChallan {
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
-  company Company               @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  items   DeliveryChallanItem[]
+  company  Company               @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  items    DeliveryChallanItem[]
+  billLink BuyerBillChallan?
 
   @@index([companyId, status])
   @@index([isBilled])
@@ -676,4 +709,185 @@ model DeliveryChallanItem {
   @@index([challanId])
   @@index([salesOrderItemId])
   @@map("delivery_challan_items")
+}
+
+model BankAccount {
+  id             String          @id @default(cuid())
+  name           String
+  category       AccountCategory
+  bankName       String?
+  branchName     String?
+  accountNumber  String?
+  swiftCode      String?
+  routingNumber  String?
+  currency       CurrencyCode    @default(BDT)
+  openingBalance Decimal         @default(0) @db.Decimal(14, 2)
+  currentBalance Decimal         @default(0) @db.Decimal(14, 2)
+  isLcEligible   Boolean         @default(false)
+  isActive       Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  deletedAt      DateTime?
+
+  transfersOut   AccountTransfer[]  @relation("TransferFromAccount")
+  transfersIn    AccountTransfer[]  @relation("TransferToAccount")
+  beneficiaryLcs LetterOfCredit[]   @relation("LcBeneficiaryAccount")
+  billPayments   BuyerBillPayment[]
+
+  @@index([category, isActive])
+  @@index([deletedAt])
+  @@map("bank_accounts")
+}
+
+model AccountTransfer {
+  id             String       @id @default(cuid())
+  transferNumber String       @unique
+  fromAccountId  String
+  toAccountId    String
+  amount         Decimal      @db.Decimal(14, 2)
+  currency       CurrencyCode @default(BDT)
+  transferDate   DateTime     @default(now())
+  reference      String?
+  note           String?
+  createdById    String
+  createdAt      DateTime     @default(now())
+
+  fromAccount BankAccount @relation("TransferFromAccount", fields: [fromAccountId], references: [id], onDelete: Restrict)
+  toAccount   BankAccount @relation("TransferToAccount", fields: [toAccountId], references: [id], onDelete: Restrict)
+
+  @@index([fromAccountId, transferDate])
+  @@index([toAccountId, transferDate])
+  @@map("account_transfers")
+}
+
+model LetterOfCredit {
+  id                   String    @id @default(cuid())
+  lcNumber             String    @unique
+  companyId            String
+  beneficiaryAccountId String?
+  issuingBank          String
+  advisingBank         String?
+  lcDate               DateTime  @default(now())
+  shipmentDate         DateTime?
+  expiryDate           DateTime?
+  tenorDays            Int       @default(90)
+  maturityDate         DateTime?
+  lcValueUsd           Decimal   @db.Decimal(14, 2)
+  status               LcStatus  @default(OPENED)
+  docsSubmittedAt      DateTime?
+  acceptedAt           DateTime?
+  realizedAt           DateTime?
+  realizedAmountUsd    Decimal?  @db.Decimal(14, 2)
+  remarks              String?
+  createdById          String
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  deletedAt            DateTime?
+
+  company            Company            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  beneficiaryAccount BankAccount?       @relation("LcBeneficiaryAccount", fields: [beneficiaryAccountId], references: [id], onDelete: SetNull)
+  piLinks            LetterOfCreditPi[]
+  amendments         LcAmendment[]
+  bills              BuyerBill[]
+
+  @@index([companyId, status])
+  @@index([deletedAt])
+  @@map("letters_of_credit")
+}
+
+model LetterOfCreditPi {
+  id        String   @id @default(cuid())
+  lcId      String
+  piId      String
+  createdAt DateTime @default(now())
+
+  lc LetterOfCredit  @relation(fields: [lcId], references: [id], onDelete: Cascade)
+  pi ProformaInvoice @relation(fields: [piId], references: [id], onDelete: Restrict)
+
+  @@unique([lcId, piId])
+  @@index([piId])
+  @@map("letter_of_credit_pis")
+}
+
+model LcAmendment {
+  id              String    @id @default(cuid())
+  lcId            String
+  amendmentNo     Int
+  amendmentDate   DateTime  @default(now())
+  newLcValueUsd   Decimal?  @db.Decimal(14, 2)
+  newShipmentDate DateTime?
+  newExpiryDate   DateTime?
+  summary         String
+  actorId         String
+  createdAt       DateTime  @default(now())
+
+  lc LetterOfCredit @relation(fields: [lcId], references: [id], onDelete: Cascade)
+
+  @@unique([lcId, amendmentNo])
+  @@index([lcId])
+  @@map("lc_amendments")
+}
+
+model BuyerBill {
+  id              String       @id @default(cuid())
+  billNumber      String       @unique
+  companyId       String
+  lcId            String?
+  billType        BillType     @default(LC_COMMERCIAL)
+  billDate        DateTime     @default(now())
+  dueDate         DateTime?
+  currency        CurrencyCode @default(USD)
+  exchangeRateBdt Decimal?     @db.Decimal(10, 4)
+  totalAmount     Decimal      @db.Decimal(14, 2)
+  paidAmount      Decimal      @default(0) @db.Decimal(14, 2)
+  status          BillStatus   @default(UNPAID)
+  notes           String?
+  createdById     String
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  deletedAt       DateTime?
+
+  company      Company            @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  lc           LetterOfCredit?    @relation(fields: [lcId], references: [id], onDelete: SetNull)
+  challanLinks BuyerBillChallan[]
+  payments     BuyerBillPayment[]
+
+  @@index([companyId, status])
+  @@index([lcId])
+  @@index([deletedAt])
+  @@map("buyer_bills")
+}
+
+model BuyerBillChallan {
+  id        String   @id @default(cuid())
+  billId    String
+  challanId String   @unique
+  amount    Decimal  @db.Decimal(14, 2)
+  createdAt DateTime @default(now())
+
+  bill    BuyerBill       @relation(fields: [billId], references: [id], onDelete: Cascade)
+  challan DeliveryChallan @relation(fields: [challanId], references: [id], onDelete: Restrict)
+
+  @@index([billId])
+  @@map("buyer_bill_challans")
+}
+
+model BuyerBillPayment {
+  id            String   @id @default(cuid())
+  billId        String
+  bankAccountId String
+  paymentDate   DateTime @default(now())
+  amount        Decimal  @db.Decimal(14, 2)
+  bankCharge    Decimal  @default(0) @db.Decimal(14, 2)
+  reference     String?
+  note          String?
+  recordedById  String
+  createdAt     DateTime @default(now())
+
+  bill        BuyerBill   @relation(fields: [billId], references: [id], onDelete: Cascade)
+  bankAccount BankAccount @relation(fields: [bankAccountId], references: [id], onDelete: Restrict)
+
+  @@index([billId])
+  @@index([bankAccountId])
+  @@map("buyer_bill_payments")
 }
