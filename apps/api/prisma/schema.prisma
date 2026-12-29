@@ -123,6 +123,17 @@ enum BillStatus {
   CANCELLED
 }
 
+enum ExpenseCategory {
+  FACTORY_RENT
+  UTILITIES
+  SALARIES
+  TRANSPORT
+  MAINTENANCE
+  BANK_CHARGES
+  OFFICE_ADMIN
+  OTHER
+}
+
 model Organization {
   id                String       @id @default(cuid())
   name              String
@@ -477,6 +488,7 @@ model Supplier {
   deletedAt     DateTime?
 
   purchaseOrders PurchaseOrder[]
+  supplierBills  SupplierBill[]
 
   @@index([status, deletedAt])
   @@map("suppliers")
@@ -621,7 +633,8 @@ model GoodsReceipt {
   receivedById    String
   createdAt       DateTime @default(now())
 
-  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  purchaseOrder    PurchaseOrder    @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  supplierBillLink SupplierBillGrn?
 
   @@index([purchaseOrderId, isBilled])
   @@map("goods_receipts")
@@ -729,10 +742,12 @@ model BankAccount {
   updatedAt      DateTime        @updatedAt
   deletedAt      DateTime?
 
-  transfersOut   AccountTransfer[]  @relation("TransferFromAccount")
-  transfersIn    AccountTransfer[]  @relation("TransferToAccount")
-  beneficiaryLcs LetterOfCredit[]   @relation("LcBeneficiaryAccount")
-  billPayments   BuyerBillPayment[]
+  transfersOut         AccountTransfer[]     @relation("TransferFromAccount")
+  transfersIn          AccountTransfer[]     @relation("TransferToAccount")
+  beneficiaryLcs       LetterOfCredit[]      @relation("LcBeneficiaryAccount")
+  billPayments         BuyerBillPayment[]
+  supplierBillPayments SupplierBillPayment[]
+  expenses             Expense[]
 
   @@index([category, isActive])
   @@index([deletedAt])
@@ -890,4 +905,86 @@ model BuyerBillPayment {
   @@index([billId])
   @@index([bankAccountId])
   @@map("buyer_bill_payments")
+}
+
+model SupplierBill {
+  id                String       @id @default(cuid())
+  billNumber        String       @unique
+  supplierId        String
+  supplierInvoiceNo String?
+  billDate          DateTime     @default(now())
+  dueDate           DateTime?
+  currency          CurrencyCode @default(BDT)
+  totalAmount       Decimal      @db.Decimal(14, 2)
+  paidAmount        Decimal      @default(0) @db.Decimal(14, 2)
+  status            BillStatus   @default(UNPAID)
+  notes             String?
+  createdById       String
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  deletedAt         DateTime?
+
+  supplier Supplier              @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  grnLinks SupplierBillGrn[]
+  payments SupplierBillPayment[]
+
+  @@index([supplierId, status])
+  @@index([deletedAt])
+  @@map("supplier_bills")
+}
+
+model SupplierBillGrn {
+  id             String   @id @default(cuid())
+  supplierBillId String
+  goodsReceiptId String   @unique
+  amount         Decimal  @db.Decimal(14, 2)
+  createdAt      DateTime @default(now())
+
+  supplierBill SupplierBill @relation(fields: [supplierBillId], references: [id], onDelete: Cascade)
+  goodsReceipt GoodsReceipt @relation(fields: [goodsReceiptId], references: [id], onDelete: Restrict)
+
+  @@index([supplierBillId])
+  @@map("supplier_bill_grns")
+}
+
+model SupplierBillPayment {
+  id             String   @id @default(cuid())
+  supplierBillId String
+  bankAccountId  String
+  paymentDate    DateTime @default(now())
+  amount         Decimal  @db.Decimal(14, 2)
+  reference      String?
+  note           String?
+  recordedById   String
+  createdAt      DateTime @default(now())
+
+  supplierBill SupplierBill @relation(fields: [supplierBillId], references: [id], onDelete: Cascade)
+  bankAccount  BankAccount  @relation(fields: [bankAccountId], references: [id], onDelete: Restrict)
+
+  @@index([supplierBillId])
+  @@index([bankAccountId])
+  @@map("supplier_bill_payments")
+}
+
+model Expense {
+  id            String          @id @default(cuid())
+  expenseNumber String          @unique
+  category      ExpenseCategory
+  title         String
+  expenseDate   DateTime        @default(now())
+  currency      CurrencyCode    @default(BDT)
+  amount        Decimal         @db.Decimal(14, 2)
+  bankAccountId String?
+  reference     String?
+  notes         String?
+  createdById   String
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  deletedAt     DateTime?
+
+  bankAccount BankAccount? @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)
+
+  @@index([category, expenseDate])
+  @@index([deletedAt])
+  @@map("expenses")
 }
