@@ -1,5 +1,7 @@
 import { PERMISSIONS, type PermissionKey } from '@expotrims/shared-types';
 import {
+  ArrowDownLeft,
+  ArrowUpRight,
   Boxes,
   Building2,
   Factory,
@@ -9,6 +11,7 @@ import {
   Layers,
   LayoutDashboard,
   Package,
+  PieChart,
   ReceiptText,
   Recycle,
   ScrollText,
@@ -127,6 +130,32 @@ export const ERP_NAV_GROUPS: readonly NavGroup[] = [
     ],
   },
   {
+    title: 'Accounts & Finance',
+    items: [
+      {
+        label: 'Buyer Receivables',
+        href: '/receivables',
+        icon: ArrowDownLeft,
+        permission: PERMISSIONS.RECEIVABLES_VIEW,
+        keywords: ['ar', 'receivable', 'aging', 'due', 'buyer'],
+      },
+      {
+        label: 'Supplier Payables',
+        href: '/payables',
+        icon: ArrowUpRight,
+        permission: PERMISSIONS.PAYABLES_VIEW,
+        keywords: ['ap', 'payable', 'supplier bill', 'grn', 'vendor'],
+      },
+      {
+        label: 'Monthly Expenses',
+        href: '/expenses',
+        icon: PieChart,
+        permission: PERMISSIONS.EXPENSES_VIEW,
+        keywords: ['expense', 'rent', 'salary', 'utility', 'overhead'],
+      },
+    ],
+  },
+  {
     title: 'Stock & Procurement',
     items: [
       {
@@ -228,6 +257,9 @@ export const ROUTE_TITLES: Record<string, string> = {
   '/lc': 'Commercial L/C Management',
   '/bills': 'Buyer Bills & Payments',
   '/banking': 'Bank, MFS & Cash Accounts',
+  '/receivables': 'Buyer Receivables & Aging',
+  '/payables': 'Supplier Payables & Bills',
+  '/expenses': 'Monthly Expenses & Analytics',
   '/raw-materials': 'Raw Material Stock',
   '/inventory': 'Finished Goods Inventory',
   '/wastage': 'Wastage & Scrap Sales',
