@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module';
 import { CataloguesModule } from './catalogues/catalogues.module';
 import { CompaniesModule } from './companies/companies.module';
 import { validateEnv } from './config/env.validation';
+import { DashboardModule } from './dashboard/dashboard.module';
 import { DeliveryModule } from './delivery/delivery.module';
 import { EmployeesModule } from './employees/employees.module';
 import { HealthModule } from './health/health.module';
@@ -51,6 +52,7 @@ import { SuppliersModule } from './suppliers/suppliers.module';
     PurchasesModule,
     ProductionModule,
     DeliveryModule,
+    DashboardModule,
     HealthModule,
   ],
   providers: [

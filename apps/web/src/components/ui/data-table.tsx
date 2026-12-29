@@ -35,12 +35,12 @@ export function DataTable<T>({
 }: DataTableProps<T>) {
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
         <div className="space-y-3">
           {[1, 2, 3, 4].map((skeleton) => (
             <div
               key={skeleton}
-              className="h-10 animate-pulse rounded-lg bg-slate-100"
+              className="h-11 animate-pulse rounded-xl bg-slate-100"
             />
           ))}
         </div>
@@ -50,7 +50,7 @@ export function DataTable<T>({
 
   if (rows.length === 0) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white">
+      <div className="rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
         <EmptyState
           title={emptyTitle}
           description={emptyDescription}
@@ -61,13 +61,13 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-          <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <table className="min-w-full divide-y divide-slate-100 text-left text-sm">
+          <thead className="bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             <tr>
               {columns.map((column) => (
-                <th key={column.key} className="px-4 py-3">
+                <th key={column.key} className="px-5 py-3.5">
                   {column.header}
                 </th>
               ))}
@@ -75,11 +75,14 @@ export function DataTable<T>({
           </thead>
           <tbody className="divide-y divide-slate-100 bg-white">
             {rows.map((row) => (
-              <tr key={rowKey(row)} className="hover:bg-slate-50/70">
+              <tr
+                key={rowKey(row)}
+                className="transition-colors hover:bg-slate-50/80"
+              >
                 {columns.map((column) => (
                   <td
                     key={column.key}
-                    className={column.className ?? 'px-4 py-3 text-slate-700'}
+                    className={column.className ?? 'px-5 py-3.5 text-slate-700'}
                   >
                     {column.render(row)}
                   </td>

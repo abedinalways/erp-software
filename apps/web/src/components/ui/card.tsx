@@ -19,7 +19,7 @@ export function Card({
   return (
     <section
       className={cn(
-        'rounded-xl border border-slate-200 bg-white p-6 shadow-xs',
+        'rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]',
         className,
       )}
     >
@@ -27,10 +27,12 @@ export function Card({
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div>
             {title && (
-              <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+              <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">
+                {title}
+              </h2>
             )}
             {description && (
-              <p className="mt-0.5 text-sm text-slate-500">{description}</p>
+              <p className="mt-0.5 text-xs text-slate-500">{description}</p>
             )}
           </div>
           {action}
