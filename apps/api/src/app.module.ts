@@ -7,6 +7,7 @@ import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { BankingModule } from './banking/banking.module';
 import { BillsModule } from './bills/bills.module';
+import { BuyingHousesModule } from './buying-houses/buying-houses.module';
 import { CataloguesModule } from './catalogues/catalogues.module';
 import { CompaniesModule } from './companies/companies.module';
 import { validateEnv } from './config/env.validation';
@@ -20,6 +21,7 @@ import { LcModule } from './lc/lc.module';
 import { OrdersModule } from './orders/orders.module';
 import { OrganizationModule } from './organization/organization.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ProcessingModule } from './processing/processing.module';
 import { ProductionModule } from './production/production.module';
 import { ProformaInvoicesModule } from './proforma-invoices/pi.module';
 import { PurchasesModule } from './purchases/purchases.module';
@@ -51,9 +53,11 @@ import { SuppliersModule } from './suppliers/suppliers.module';
     EmployeesModule,
     CataloguesModule,
     CompaniesModule,
+    BuyingHousesModule,
     SamplesModule,
     OrdersModule,
     ProformaInvoicesModule,
+    ProcessingModule,
     SuppliersModule,
     InventoryModule,
     PurchasesModule,

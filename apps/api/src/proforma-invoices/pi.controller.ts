@@ -35,6 +35,13 @@ export class ProformaInvoicesController {
     );
   }
 
+  @Get('statement')
+  @RequirePermissions(PERMISSIONS.PI_VIEW)
+  @ApiOperation({ summary: 'Commercial PI statement tracking PI -> LC -> Delivered -> Billed -> Paid' })
+  getStatement() {
+    return this.piService.getStatement();
+  }
+
   @Get(':id')
   @RequirePermissions(PERMISSIONS.PI_VIEW)
   @ApiOperation({ summary: 'Get consolidated Proforma Invoice with all linked order items' })
