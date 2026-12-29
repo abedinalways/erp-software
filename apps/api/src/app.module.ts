@@ -9,8 +9,10 @@ import { CompaniesModule } from './companies/companies.module';
 import { validateEnv } from './config/env.validation';
 import { EmployeesModule } from './employees/employees.module';
 import { HealthModule } from './health/health.module';
+import { OrdersModule } from './orders/orders.module';
 import { OrganizationModule } from './organization/organization.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ProformaInvoicesModule } from './proforma-invoices/pi.module';
 import { RedisModule } from './redis/redis.module';
 import { SamplesModule } from './samples/samples.module';
 
@@ -37,6 +39,8 @@ import { SamplesModule } from './samples/samples.module';
     CataloguesModule,
     CompaniesModule,
     SamplesModule,
+    OrdersModule,
+    ProformaInvoicesModule,
     HealthModule,
   ],
   providers: [
