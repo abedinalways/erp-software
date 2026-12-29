@@ -14,14 +14,16 @@ export function ErpShell({ children }: { children: ReactNode }) {
     <ProtectedRoute>
       <div
         data-skin={skin}
-        className="flex min-h-screen bg-[var(--erp-canvas)] text-slate-900"
+        className="flex h-screen overflow-hidden bg-[var(--erp-canvas)] text-slate-900"
       >
         <AppSidebar />
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <AppTopbar />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-7">
-            {children}
-          </main>
+          <div className="flex-1 overflow-y-auto overscroll-contain">
+            <main className="mx-auto w-full max-w-6xl px-6 py-7">
+              {children}
+            </main>
+          </div>
         </div>
         <CommandPalette />
       </div>
