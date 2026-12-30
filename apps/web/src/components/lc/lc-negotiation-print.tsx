@@ -1,6 +1,10 @@
 'use client';
 
 import { Printer } from 'lucide-react';
+import {
+  PrintComplianceFooter,
+  PrintLetterhead,
+} from '@/components/print/print-letterhead';
 import { Button } from '@/components/ui/button';
 import { useGetOrganizationQuery } from '@/store/api/organization.api';
 import { useGetLcNegotiationPackQuery } from '@/store/api/commercial.api';
@@ -22,33 +26,17 @@ export function LcNegotiationPrint({ lcId }: { lcId: string }) {
   return (
     <div className="min-h-screen bg-slate-100 py-8 print:bg-white print:py-0">
       <div className="mx-auto max-w-4xl space-y-6 rounded-2xl bg-white p-10 shadow-sm print:max-w-none print:rounded-none print:p-6 print:shadow-none">
-        <div className="flex items-start justify-between border-b border-slate-200 pb-5">
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-              {org?.name ?? 'ExpoTrims House'}
-            </h1>
-            <p className="text-xs text-slate-500">
-              {org?.headOfficeAddress ?? 'Dhaka, Bangladesh'}
-            </p>
-            <p className="text-xs text-slate-500">
-              BIN: {org?.binNumber ?? '—'} · ERC: {org?.ercNumber ?? '—'}
-            </p>
-          </div>
-          <div className="text-right">
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
-              L/C Bank Negotiation Pack
-            </p>
-            <p className="font-mono text-base font-bold text-slate-900">
-              {lc.lcNumber}
-            </p>
-            <div className="mt-2 print:hidden">
-              <Button onClick={() => window.print()}>
-                <Printer className="mr-1.5 h-4 w-4" />
-                Print Document Pack
-              </Button>
-            </div>
-          </div>
-        </div>
+        <PrintLetterhead
+          org={org}
+          documentTitle="L/C Bank Negotiation Pack"
+          documentNumber={lc.lcNumber}
+          action={
+            <Button onClick={() => window.print()}>
+              <Printer className="mr-1.5 h-4 w-4" />
+              Print Document Pack
+            </Button>
+          }
+        />
 
         <div className="grid gap-4 text-xs sm:grid-cols-2">
           <div className="rounded-xl border border-slate-200 p-4">
@@ -156,6 +144,8 @@ export function LcNegotiationPrint({ lcId }: { lcId: string }) {
           <div className="border-t border-slate-300 pt-2">Verified By (Accounts)</div>
           <div className="border-t border-slate-300 pt-2">Authorized Signatory</div>
         </div>
+
+        <PrintComplianceFooter />
       </div>
     </div>
   );

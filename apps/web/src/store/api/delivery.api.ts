@@ -49,14 +49,21 @@ export const deliveryApi = baseApi.injectEndpoints({
         res.data,
       invalidatesTags: ['Delivery', 'Orders', 'AuditLogs'],
     }),
-    markChallanDelivered: builder.mutation<DeliveryChallanRecord, string>({
-      query: (id) => ({
+    markChallanDelivered: builder.mutation<
+      DeliveryChallanRecord,
+      {
+        id: string;
+        rejections?: { challanItemId: string; rejectedQty: number }[];
+      }
+    >({
+      query: ({ id, rejections }) => ({
         url: `/delivery/challans/${id}/delivered`,
         method: 'PATCH',
+        body: rejections && rejections.length > 0 ? { rejections } : {},
       }),
       transformResponse: (res: ApiSuccessResponse<DeliveryChallanRecord>) =>
         res.data,
-      invalidatesTags: ['Delivery', 'AuditLogs'],
+      invalidatesTags: ['Delivery', 'Orders', 'Processing', 'Wastage', 'AuditLogs'],
     }),
   }),
 });

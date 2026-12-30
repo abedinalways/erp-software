@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card';
 import { useGetOrderByIdQuery } from '@/store/api/orders.api';
 import { OrderDetailHeader } from './order-detail-header';
 import { OrderItemsTable } from './order-items-table';
+import { OrderMilestoneStepper } from './order-milestone-stepper';
 
 function OrderHistoryCard({ order }: { order: SalesOrderDetailRecord }) {
   return (
@@ -44,6 +45,7 @@ export function OrderDetailView({ orderId }: { orderId: string }) {
   return (
     <div className="space-y-6">
       <OrderDetailHeader order={order} />
+      <OrderMilestoneStepper status={order.status} />
       <OrderItemsTable order={order} />
       <OrderHistoryCard order={order} />
     </div>

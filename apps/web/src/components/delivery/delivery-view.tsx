@@ -8,11 +8,9 @@ import { Button } from '@/components/ui/button';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { TabFilter } from '@/components/ui/tab-filter';
-import {
-  useGetDeliveryChallansQuery,
-  useMarkChallanDeliveredMutation,
-} from '@/store/api/delivery.api';
+import { useGetDeliveryChallansQuery } from '@/store/api/delivery.api';
 import { ChallanFormModal } from './challan-form-modal';
+import { ReceiveChallanModal } from './receive-challan-modal';
 
 type DeliveryTab = 'ALL' | DeliveryStatus;
 
@@ -27,6 +25,8 @@ export function DeliveryView() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
+  const [receiveTarget, setReceiveTarget] =
+    useState<DeliveryChallanRecord | null>(null);
 
   const { data, isLoading } = useGetDeliveryChallansQuery({
     page,
@@ -34,8 +34,6 @@ export function DeliveryView() {
     status: status === 'ALL' ? undefined : status,
     search: search.trim() || undefined,
   });
-  const [markDelivered, { isLoading: isUpdating }] =
-    useMarkChallanDeliveredMutation();
 
   const columns: readonly DataTableColumn<DeliveryChallanRecord>[] = [
     {
@@ -101,12 +99,11 @@ export function DeliveryView() {
             <Button
               type="button"
               variant="secondary"
-              disabled={isUpdating}
-              onClick={() => void markDelivered(row.id)}
+              onClick={() => setReceiveTarget(row)}
               className="px-2 py-1 text-xs"
             >
               <CheckCheck className="h-3.5 w-3.5" />
-              Received
+              Mark received
             </Button>
           )}
         </div>
@@ -157,6 +154,10 @@ export function DeliveryView() {
       />
 
       <ChallanFormModal open={createOpen} onClose={() => setCreateOpen(false)} />
+      <ReceiveChallanModal
+        challan={receiveTarget}
+        onClose={() => setReceiveTarget(null)}
+      />
     </div>
   );
 }

@@ -14,7 +14,10 @@ import type { AuthenticatedRequestUser } from '../auth/auth.types';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { DeliveryService } from './delivery.service';
-import { CreateDeliveryChallanDto } from './dto/delivery.dto';
+import {
+  CreateDeliveryChallanDto,
+  MarkChallanDeliveredDto,
+} from './dto/delivery.dto';
 
 @ApiTags('Delivery & Gate Pass')
 @ApiBearerAuth()
@@ -61,7 +64,10 @@ export class DeliveryController {
   @RequirePermissions(PERMISSIONS.DELIVERY_MARK_RECEIVED)
   @Auditable('DeliveryChallan', 'DELIVERY_MARK_RECEIVED')
   @ApiOperation({ summary: 'Mark delivery challan received by buyer factory' })
-  markDelivered(@Param('id') id: string) {
-    return this.deliveryService.markDelivered(id);
+  markDelivered(
+    @Param('id') id: string,
+    @Body() dto?: MarkChallanDeliveredDto,
+  ) {
+    return this.deliveryService.markDelivered(id, dto);
   }
 }
