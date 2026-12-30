@@ -143,6 +143,22 @@ enum ExpenseCategory {
   OTHER
 }
 
+enum LabDipStatus {
+  PENDING
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+enum ComplianceStandard {
+  OEKO_TEX_100
+  FSC
+  GRS
+  GOTS
+  ISO_9001
+  BSCI
+}
+
 model Organization {
   id                String       @id @default(cuid())
   name              String
@@ -253,6 +269,7 @@ model ItemCatalogue {
   salesOrderItems   SalesOrderItem[]
   finishedStocks    FinishedGoodsStock[]
   purchaseItems     PurchaseOrderItem[]
+  bomRecipes        ItemBomRecipe[]
 
   @@index([category, isActive])
   @@index([deletedAt])
@@ -275,6 +292,7 @@ model RawMaterialCatalogue {
 
   stockLots     RawMaterialLot[]
   purchaseItems PurchaseOrderItem[]
+  bomRecipes    ItemBomRecipe[]
 
   @@index([isActive, deletedAt])
   @@map("raw_material_catalogues")
@@ -301,6 +319,7 @@ model Company {
   deliveryChallans DeliveryChallan[]
   lettersOfCredit  LetterOfCredit[]
   buyerBills       BuyerBill[]
+  labDipApprovals  LabDipApproval[]
 
   @@index([status, deletedAt])
   @@index([marketingOfficerId])
@@ -521,6 +540,7 @@ model Supplier {
 
   purchaseOrders PurchaseOrder[]
   supplierBills  SupplierBill[]
+  certificates   SupplierCertificate[]
 
   @@index([status, deletedAt])
   @@map("suppliers")
@@ -1019,4 +1039,63 @@ model Expense {
   @@index([category, expenseDate])
   @@index([deletedAt])
   @@map("expenses")
+}
+
+model ItemBomRecipe {
+  id              String   @id @default(cuid())
+  itemCatalogueId String
+  rmCatalogueId   String
+  qtyPer1000Units Decimal  @db.Decimal(14, 4)
+  wastagePercent  Decimal  @default(3) @db.Decimal(5, 2)
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  itemCatalogue ItemCatalogue        @relation(fields: [itemCatalogueId], references: [id], onDelete: Cascade)
+  rmCatalogue   RawMaterialCatalogue @relation(fields: [rmCatalogueId], references: [id], onDelete: Restrict)
+
+  @@unique([itemCatalogueId, rmCatalogueId])
+  @@index([itemCatalogueId])
+  @@map("item_bom_recipes")
+}
+
+model LabDipApproval {
+  id          String       @id @default(cuid())
+  labDipCode  String       @unique
+  companyId   String
+  buyerBrand  String?
+  styleNumber String?
+  colorName   String
+  pantoneRef  String?
+  shadeOption String       @default("Shade A")
+  status      LabDipStatus @default(PENDING)
+  submittedAt DateTime?
+  approvedAt  DateTime?
+  remarks     String?
+  createdById String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, status])
+  @@map("lab_dip_approvals")
+}
+
+model SupplierCertificate {
+  id            String             @id @default(cuid())
+  supplierId    String
+  standard      ComplianceStandard
+  certificateNo String
+  issuedBy      String?
+  validFrom     DateTime?
+  expiresAt     DateTime
+  notes         String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([supplierId, expiresAt])
+  @@map("supplier_certificates")
 }
