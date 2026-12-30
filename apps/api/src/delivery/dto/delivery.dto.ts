@@ -65,3 +65,21 @@ export class CreateDeliveryChallanDto {
   @Type(() => DeliveryChallanItemDto)
   items!: DeliveryChallanItemDto[];
 }
+
+export class ChallanItemRejectionDto {
+  @IsString()
+  @MinLength(1)
+  challanItemId!: string;
+
+  @IsNumber()
+  @Min(0)
+  rejectedQty!: number;
+}
+
+export class MarkChallanDeliveredDto {
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ChallanItemRejectionDto)
+  rejections?: ChallanItemRejectionDto[];
+}

@@ -14,7 +14,10 @@ import type {
   Prisma,
 } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import type { CreateDeliveryChallanDto } from './dto/delivery.dto';
+import type {
+  CreateDeliveryChallanDto,
+  MarkChallanDeliveredDto,
+} from './dto/delivery.dto';
 
 export interface ListDeliveryQuery {
   page?: number;
@@ -175,22 +178,65 @@ export class DeliveryService {
     return this.toRecord(created);
   }
 
-  async markDelivered(id: string): Promise<DeliveryChallanRecord> {
-    const existing = await this.prisma.deliveryChallan.findUnique({
-      where: { id },
-    });
-    if (!existing) {
-      throw new NotFoundException('Delivery challan not found.');
-    }
+  async markDelivered(
+    id: string,
+    dto?: MarkChallanDeliveredDto,
+  ): Promise<DeliveryChallanRecord> {
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.deliveryChallan.findUnique({
+        where: { id },
+        include: CHALLAN_INCLUDE,
+      });
+      if (!existing) {
+        throw new NotFoundException('Delivery challan not found.');
+      }
 
-    const updated = await this.prisma.deliveryChallan.update({
-      where: { id },
-      data: {
-        status: 'DELIVERED',
-        receivedAt: new Date(),
-      },
-      include: CHALLAN_INCLUDE,
+      const rejectionMap = new Map<string, number>();
+      for (const entry of dto?.rejections ?? []) {
+        if (entry.rejectedQty > 0) {
+          rejectionMap.set(entry.challanItemId, entry.rejectedQty);
+        }
+      }
+
+      for (const item of existing.items) {
+        const rejected = rejectionMap.get(item.id) ?? 0;
+        if (rejected <= 0) continue;
+        const sent = Number(item.quantityDelivered);
+        if (rejected > sent + 0.0001) {
+          throw new BadRequestException(
+            `Rejected qty (${rejected}) cannot exceed sent qty (${sent}) for ${item.salesOrderItem.itemName}.`,
+          );
+        }
+
+        await tx.salesOrderItem.update({
+          where: { id: item.salesOrderItemId },
+          data: {
+            deliveredQty: { decrement: rejected },
+            processingStage: 'ISSUE_AFTER_DELIVERY',
+          },
+        });
+
+        await tx.wastageEntry.create({
+          data: {
+            itemName: item.salesOrderItem.itemName,
+            color: item.salesOrderItem.color,
+            uom: item.salesOrderItem.uom,
+            quantityAvailable: rejected,
+            note: `Rejected on Challan ${existing.challanNumber}`,
+          },
+        });
+      }
+
+      return tx.deliveryChallan.update({
+        where: { id },
+        data: {
+          status: 'DELIVERED',
+          receivedAt: new Date(),
+        },
+        include: CHALLAN_INCLUDE,
+      });
     });
+
     return this.toRecord(updated);
   }
 

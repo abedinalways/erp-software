@@ -6,9 +6,9 @@
 }
 
 :root {
-  --erp-accent: #2563eb;
-  --erp-accent-hover: #1d4ed8;
-  --erp-accent-soft: #eff6ff;
+  --erp-accent: #1e7e4e;
+  --erp-accent-hover: #16653e;
+  --erp-accent-soft: #ecfdf5;
   --erp-surface: #ffffff;
   --erp-canvas: #f5f7fb;
   --erp-border: #e5e9f2;
@@ -17,9 +17,9 @@
 }
 
 [data-skin="mill"] {
-  --erp-accent: #0f766e;
-  --erp-accent-hover: #115e59;
-  --erp-accent-soft: #f0fdfa;
+  --erp-accent: #2563eb;
+  --erp-accent-hover: #1d4ed8;
+  --erp-accent-soft: #eff6ff;
 }
 
 [data-skin="swatch"] {
