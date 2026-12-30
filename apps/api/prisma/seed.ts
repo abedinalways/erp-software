@@ -11,14 +11,14 @@ async function seedOrganization(): Promise<void> {
 
   await prisma.organization.create({
     data: {
-      name: 'ExpoTrims House',
+      name: 'ExpoTrims Industries Ltd. | ExpoTrims House',
       tagline: 'A House of Quality Accessories Solution',
       headOfficeAddress:
-        'House 482, 1st Floor, Road No. 03, Sector No. 12, Uttara Model Town, Uttara, Dhaka-1230, Bangladesh.',
+        'House No. 482 (1st Floor), Road No. 03, Sector No. 12, Uttara, Dhaka-1230, Bangladesh.',
       factoryAddress: '52/1, West Rajashan, Savar, Dhaka-1340, Bangladesh.',
-      phone: '+880 963 8811955, 01811-242 733',
-      email: 'expotrims@hotmail.com',
-      website: 'https://www.expobd.net',
+      phone: '+8801811-242733, +8801911-317783',
+      email: 'info@expobd.net',
+      website: 'https://expobd.net',
       orderPrefix: 'ORD',
       piPrefix: 'PI',
       billPrefix: 'EXP',

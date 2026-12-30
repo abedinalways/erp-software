@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { formatTrimMoney } from '@/lib/utils';
 import { useGetDashboardOverviewQuery } from '@/store/api/dashboard.api';
+import { ActionNeededStrip } from './action-needed-strip';
 import { KpiCard } from './kpi-card';
 import { LowStockAlertsCard } from './low-stock-alerts-card';
 import { PipelineStepper } from './pipeline-stepper';
@@ -27,7 +28,7 @@ export function WorkspaceHome() {
             Dashboard
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Real-time overview of ExpoTrims House orders, production, and stock health.
+            Real-time overview of ExpoTrims Industries Ltd. orders, processing, production, and stock health.
           </p>
         </div>
 
@@ -60,6 +61,8 @@ export function WorkspaceHome() {
         </div>
       ) : (
         <>
+          <ActionNeededStrip kpis={data.kpis} />
+
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <KpiCard
               title="Open Orders"
