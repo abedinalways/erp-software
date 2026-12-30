@@ -18,6 +18,7 @@ import { ExpensesModule } from './expenses/expenses.module';
 import { HealthModule } from './health/health.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { LcModule } from './lc/lc.module';
+import { ManufacturingModule } from './manufacturing/manufacturing.module';
 import { OrdersModule } from './orders/orders.module';
 import { OrganizationModule } from './organization/organization.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -63,6 +64,7 @@ import { SuppliersModule } from './suppliers/suppliers.module';
     PurchasesModule,
     ProductionModule,
     DeliveryModule,
+    ManufacturingModule,
     BankingModule,
     LcModule,
     BillsModule,
