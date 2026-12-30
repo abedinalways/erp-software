@@ -20,6 +20,12 @@ export class ReportsController {
     return this.reportsService.getExecutiveMis();
   }
 
+  @Get('bond-register')
+  @RequirePermissions(PERMISSIONS.REPORTS_VIEW)
+  getBondRegister() {
+    return this.reportsService.getBondRegister();
+  }
+
   @Get('export')
   @RequirePermissions(PERMISSIONS.REPORTS_EXPORT)
   async exportCsv(
