@@ -66,32 +66,59 @@ export function LcView() {
     },
     {
       key: 'value',
-      header: 'L/C Value / Billed',
+      header: 'L/C Value & Utilization',
       className: 'px-5 py-3.5 text-right',
-      render: (row) => (
-        <div className="font-mono text-xs">
-          <p className="font-bold text-slate-900">
-            ${row.lcValueUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-          </p>
-          <p className="text-[11px] text-slate-500">
-            Billed: ${row.billedAmountUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-          </p>
-        </div>
-      ),
+      render: (row) => {
+        const pct =
+          row.lcValueUsd > 0
+            ? Math.min(100, Math.round((row.billedAmountUsd / row.lcValueUsd) * 100))
+            : 0;
+        return (
+          <div className="min-w-[140px] font-mono text-xs">
+            <p className="font-bold text-slate-900">
+              ${row.lcValueUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            </p>
+            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-[var(--erp-accent)]"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <p className="mt-0.5 text-[10px] text-slate-500">
+              {pct}% utilized (${row.billedAmountUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })})
+            </p>
+          </div>
+        );
+      },
     },
     {
       key: 'dates',
       header: 'Expiry / Maturity',
-      render: (row) => (
-        <div className="text-[11px] text-slate-600">
-          <p>
-            Exp: {row.expiryDate ? new Date(row.expiryDate).toLocaleDateString() : '—'}
-          </p>
-          <p>
-            Mat: {row.maturityDate ? new Date(row.maturityDate).toLocaleDateString() : `${row.tenorDays}d tenor`}
-          </p>
-        </div>
-      ),
+      render: (row) => {
+        const daysToMaturity = row.maturityDate
+          ? Math.ceil(
+              (new Date(row.maturityDate).getTime() - Date.now()) /
+                (1000 * 60 * 60 * 24),
+            )
+          : null;
+        return (
+          <div className="text-[11px] text-slate-600">
+            <p>
+              Exp: {row.expiryDate ? new Date(row.expiryDate).toLocaleDateString() : '—'}
+            </p>
+            <p className="flex items-center gap-1.5">
+              <span>
+                Mat: {row.maturityDate ? new Date(row.maturityDate).toLocaleDateString() : `${row.tenorDays}d tenor`}
+              </span>
+              {daysToMaturity !== null && row.status !== 'REALIZED' && daysToMaturity <= 30 && (
+                <span className="rounded-full bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
+                  {daysToMaturity <= 0 ? 'Due' : `${daysToMaturity}d`}
+                </span>
+              )}
+            </p>
+          </div>
+        );
+      },
     },
     {
       key: 'status',
