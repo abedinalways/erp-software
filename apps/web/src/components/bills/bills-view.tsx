@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Banknote, Plus, XCircle } from 'lucide-react';
+import Link from 'next/link';
+import { Banknote, FileText, Plus, XCircle } from 'lucide-react';
 import type { BillStatus, BuyerBillRecord } from '@expotrims/shared-types';
 import { Button } from '@/components/ui/button';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
@@ -104,6 +105,14 @@ export function BillsView() {
       className: 'px-5 py-3.5 text-right',
       render: (row) => (
         <div className="flex justify-end gap-1.5">
+          <Link
+            href={`/print/mushak/${row.id}`}
+            target="_blank"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            Mushak 6.3
+          </Link>
           {(row.status === 'UNPAID' || row.status === 'PARTIAL') && (
             <button
               type="button"
