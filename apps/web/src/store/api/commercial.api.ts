@@ -203,6 +203,12 @@ export const commercialApi = baseApi.injectEndpoints({
       providesTags: ['Bills'],
     }),
 
+    getBuyerBillById: builder.query<BuyerBillRecord, string>({
+      query: (id) => `/bills/${id}`,
+      transformResponse: (res: ApiSuccessResponse<BuyerBillRecord>) => res.data,
+      providesTags: ['Bills'],
+    }),
+
     listUnbilledChallans: builder.query<
       UnbilledChallanOption[],
       string | undefined
@@ -262,6 +268,7 @@ export const {
   useUpdateLcStageMutation,
   useAddLcAmendmentMutation,
   useListBuyerBillsQuery,
+  useGetBuyerBillByIdQuery,
   useListUnbilledChallansQuery,
   useCreateBuyerBillMutation,
   useRecordBillPaymentMutation,

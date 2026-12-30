@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type {
+  BondRegisterSummary,
   ExecutiveMisReport,
   JobProfitabilityRow,
   ReportExportDataset,
@@ -199,6 +200,60 @@ export class ReportsService {
       },
       topBuyers,
       jobProfitability: jobProfitability.slice(0, 25),
+    };
+  }
+
+  async getBondRegister(): Promise<BondRegisterSummary> {
+    const [lots, activeLcs] = await Promise.all([
+      this.prisma.rawMaterialLot.findMany({
+        include: {
+          rmCatalogue: { select: { code: true, name: true } },
+          movements: {
+            select: { direction: true, quantity: true, createdAt: true },
+            orderBy: { createdAt: 'desc' },
+          },
+        },
+        orderBy: [{ rmCatalogue: { name: 'asc' } }, { color: 'asc' }],
+      }),
+      this.prisma.letterOfCredit.findMany({
+        where: { deletedAt: null, status: { not: 'REALIZED' } },
+        select: { lcValueUsd: true },
+      }),
+    ]);
+
+    const rows = lots.map((lot) => {
+      let totalReceived = 0;
+      let totalIssued = 0;
+      for (const mv of lot.movements) {
+        if (mv.direction === 'IN') {
+          totalReceived += Number(mv.quantity);
+        } else {
+          totalIssued += Number(mv.quantity);
+        }
+      }
+      const lastMv = lot.movements[0];
+      return {
+        rmLotId: lot.id,
+        rmCode: lot.rmCatalogue.code,
+        rmName: lot.rmCatalogue.name,
+        color: lot.color,
+        dyeLot: lot.dyeLot,
+        uom: lot.uom,
+        totalReceived: Number(totalReceived.toFixed(4)),
+        totalIssued: Number(totalIssued.toFixed(4)),
+        closingBalance: Number(Number(lot.quantityOnHand).toFixed(4)),
+        lastMovementAt: lastMv ? lastMv.createdAt.toISOString() : null,
+      };
+    });
+
+    return {
+      generatedAt: new Date().toISOString(),
+      activeExportLcCount: activeLcs.length,
+      activeExportLcValueUsd: Number(
+        activeLcs.reduce((sum, lc) => sum + Number(lc.lcValueUsd), 0).toFixed(2),
+      ),
+      totalLotsTracked: rows.length,
+      rows,
     };
   }
 

@@ -42,3 +42,24 @@ export interface ExecutiveMisReport {
   topBuyers: TopBuyerSummary[];
   jobProfitability: JobProfitabilityRow[];
 }
+
+export interface BondRegisterRow {
+  rmLotId: string;
+  rmCode: string;
+  rmName: string;
+  color: string;
+  dyeLot: string;
+  uom: string;
+  totalReceived: number;
+  totalIssued: number;
+  closingBalance: number;
+  lastMovementAt: string | null;
+}
+
+export interface BondRegisterSummary {
+  generatedAt: string;
+  activeExportLcCount: number;
+  activeExportLcValueUsd: number;
+  totalLotsTracked: number;
+  rows: BondRegisterRow[];
+}

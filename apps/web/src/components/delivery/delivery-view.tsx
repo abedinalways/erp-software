@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import type { DeliveryChallanRecord, DeliveryStatus } from '@expotrims/shared-types';
-import { CheckCheck, Plus, Printer, Search } from 'lucide-react';
+import { CheckCheck, Plus, Printer, QrCode, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -94,6 +94,21 @@ export function DeliveryView() {
           >
             <Printer className="h-3.5 w-3.5" />
             Print
+          </Link>
+          <Link
+            href={`/print/label?${new URLSearchParams({
+              code: row.challanNumber,
+              title: row.companyName,
+              subtitle: `Gate Pass: ${row.gatePassNumber}`,
+              detail: row.items
+                .map((i) => `${i.itemName} (${i.quantityDelivered} ${i.uom})`)
+                .join(', '),
+            }).toString()}`}
+            target="_blank"
+            className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline"
+          >
+            <QrCode className="h-3.5 w-3.5" />
+            Sticker
           </Link>
           {row.status === 'IN_TRANSIT' && (
             <Button
