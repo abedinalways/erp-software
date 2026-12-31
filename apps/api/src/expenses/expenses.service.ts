@@ -7,6 +7,7 @@ import type {
   Currency,
   ExpenseAnalyticsResponse,
   ExpenseCategory,
+  ExpenseLineItem,
   ExpenseRecord,
   PaginatedResult,
 } from '@expotrims/shared-types';
@@ -138,6 +139,17 @@ export class ExpensesService {
     };
   }
 
+  async findById(id: string): Promise<ExpenseRecord> {
+    const row = await this.prisma.expense.findFirst({
+      where: { id, deletedAt: null },
+      include: EXPENSE_INCLUDE,
+    });
+    if (!row) {
+      throw new NotFoundException('Expense voucher not found.');
+    }
+    return this.toRecord(row);
+  }
+
   async create(dto: CreateExpenseDto, actorId: string): Promise<ExpenseRecord> {
     const currency = dto.currency ?? 'BDT';
 
@@ -183,6 +195,12 @@ export class ExpensesService {
           amount: dto.amount,
           bankAccountId: dto.bankAccountId ?? null,
           reference: dto.reference?.trim() || null,
+          boughtFrom: dto.boughtFrom?.trim() || null,
+          submittedBy: dto.submittedBy?.trim() || null,
+          designation: dto.designation?.trim() || null,
+          advanceFrom: dto.advanceFrom?.trim() || null,
+          advanceAmount: dto.advanceAmount ?? 0,
+          lineItems: (dto.lineItems ?? []) as unknown as Prisma.InputJsonValue,
           notes: dto.notes?.trim() || null,
           createdById: actorId,
         },
@@ -236,6 +254,10 @@ export class ExpensesService {
   }
 
   private toRecord(row: ExpenseWithAccount): ExpenseRecord {
+    const parsedItems = Array.isArray(row.lineItems)
+      ? (row.lineItems as unknown as ExpenseLineItem[])
+      : [];
+
     return {
       id: row.id,
       expenseNumber: row.expenseNumber,
@@ -247,6 +269,12 @@ export class ExpensesService {
       bankAccountId: row.bankAccountId,
       bankAccountName: row.bankAccount?.name ?? null,
       reference: row.reference,
+      boughtFrom: row.boughtFrom,
+      submittedBy: row.submittedBy,
+      designation: row.designation,
+      advanceFrom: row.advanceFrom,
+      advanceAmount: Number(row.advanceAmount),
+      lineItems: parsedItems,
       notes: row.notes,
       createdAt: row.createdAt.toISOString(),
     };

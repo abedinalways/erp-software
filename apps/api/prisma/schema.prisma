@@ -133,11 +133,19 @@ enum BillStatus {
 }
 
 enum ExpenseCategory {
+  CONVEYANCE
+  ENTERTAINMENT
   FACTORY_RENT
   UTILITIES
+  OFFICE_SUPPLIES
+  TELEPHONE_INTERNET
   SALARIES
   TRANSPORT
   MAINTENANCE
+  PRINTING_STATIONERY
+  SECURITY
+  STAFF_WELFARE
+  MARKETING_PROMOTION
   BANK_CHARGES
   OFFICE_ADMIN
   OTHER
@@ -1031,6 +1039,12 @@ model Expense {
   amount        Decimal         @db.Decimal(14, 2)
   bankAccountId String?
   reference     String?
+  boughtFrom    String?
+  submittedBy   String?
+  designation   String?
+  advanceFrom   String?
+  advanceAmount Decimal         @default(0) @db.Decimal(14, 2)
+  lineItems     Json            @default("[]")
   notes         String?
   createdById   String
   createdAt     DateTime        @default(now())

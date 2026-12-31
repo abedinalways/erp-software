@@ -2,14 +2,28 @@ import type { BillStatus } from './commercial';
 import type { Currency } from './enums';
 
 export type ExpenseCategory =
+  | 'CONVEYANCE'
+  | 'ENTERTAINMENT'
   | 'FACTORY_RENT'
   | 'UTILITIES'
+  | 'OFFICE_SUPPLIES'
+  | 'TELEPHONE_INTERNET'
   | 'SALARIES'
   | 'TRANSPORT'
   | 'MAINTENANCE'
+  | 'PRINTING_STATIONERY'
+  | 'SECURITY'
+  | 'STAFF_WELFARE'
+  | 'MARKETING_PROMOTION'
   | 'BANK_CHARGES'
   | 'OFFICE_ADMIN'
   | 'OTHER';
+
+export interface ExpenseLineItem {
+  description: string;
+  amount: number;
+  remarks?: string;
+}
 
 export interface AgingBuckets {
   days0to30: number;
@@ -133,6 +147,12 @@ export interface ExpenseRecord {
   bankAccountId: string | null;
   bankAccountName: string | null;
   reference: string | null;
+  boughtFrom: string | null;
+  submittedBy: string | null;
+  designation: string | null;
+  advanceFrom: string | null;
+  advanceAmount: number;
+  lineItems: ExpenseLineItem[];
   notes: string | null;
   createdAt: string;
 }
@@ -145,6 +165,12 @@ export interface CreateExpensePayload {
   amount: number;
   bankAccountId?: string;
   reference?: string;
+  boughtFrom?: string;
+  submittedBy?: string;
+  designation?: string;
+  advanceFrom?: string;
+  advanceAmount?: number;
+  lineItems?: ExpenseLineItem[];
   notes?: string;
 }
 
