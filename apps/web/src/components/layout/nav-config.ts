@@ -339,6 +339,7 @@ export const ROUTE_TITLES: Record<string, string> = {
   '/payables': 'Payables',
   '/supplier-bills': 'Supplier bills',
   '/expenses': 'Expenses',
+  '/expenses/conveyance': 'Conveyance Claim Form',
   '/reports': 'Executive MIS Reports',
   '/item-catalogue': 'Item catalogue',
   '/rm-catalogue': 'RM catalogue',

@@ -8,25 +8,12 @@ import { Modal } from '@/components/ui/modal';
 import { SelectField } from '@/components/ui/select-field';
 import { useCreateExpenseMutation } from '@/store/api/accounts.api';
 import { useListBankAccountsQuery } from '@/store/api/commercial.api';
+import { EXPENSE_CATEGORY_OPTIONS } from './expense-categories';
 
 interface Props {
   open: boolean;
   onClose: () => void;
 }
-
-export const EXPENSE_CATEGORY_OPTIONS: {
-  value: ExpenseCategory;
-  label: string;
-}[] = [
-  { value: 'FACTORY_RENT', label: 'Factory & Office Rent' },
-  { value: 'UTILITIES', label: 'Electricity / Gas / Water' },
-  { value: 'SALARIES', label: 'Staff Salaries & Wages' },
-  { value: 'TRANSPORT', label: 'Transport & Conveyance' },
-  { value: 'MAINTENANCE', label: 'Machine Maintenance' },
-  { value: 'BANK_CHARGES', label: 'Bank & L/C Charges' },
-  { value: 'OFFICE_ADMIN', label: 'Office & Admin' },
-  { value: 'OTHER', label: 'Other Overhead' },
-];
 
 export function ExpenseFormModal({ open, onClose }: Props) {
   const [createExpense, { isLoading }] = useCreateExpenseMutation();
@@ -34,6 +21,7 @@ export function ExpenseFormModal({ open, onClose }: Props) {
 
   const [category, setCategory] = useState<ExpenseCategory>('UTILITIES');
   const [title, setTitle] = useState('');
+  const [boughtFrom, setBoughtFrom] = useState('');
   const [currency, setCurrency] = useState<Currency>('BDT');
   const [amount, setAmount] = useState('');
   const [bankAccountId, setBankAccountId] = useState('');
@@ -50,13 +38,14 @@ export function ExpenseFormModal({ open, onClose }: Props) {
     setError(null);
     const numericAmount = Number(amount);
     if (!title.trim() || numericAmount <= 0) {
-      setError('Enter an expense title and valid amount.');
+      setError('Enter an expense description and valid amount.');
       return;
     }
     try {
       await createExpense({
         category,
         title: title.trim(),
+        boughtFrom: boughtFrom.trim() || undefined,
         currency,
         amount: numericAmount,
         bankAccountId: bankAccountId || undefined,
@@ -64,6 +53,7 @@ export function ExpenseFormModal({ open, onClose }: Props) {
         reference: reference.trim() || undefined,
       }).unwrap();
       setTitle('');
+      setBoughtFrom('');
       setAmount('');
       setReference('');
       onClose();
@@ -73,7 +63,7 @@ export function ExpenseFormModal({ open, onClose }: Props) {
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Log Operating Expense">
+    <Modal open={open} onClose={onClose} title="Add Operating Expense">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <SelectField
@@ -96,13 +86,21 @@ export function ExpenseFormModal({ open, onClose }: Props) {
           />
         </div>
 
-        <InputField
-          label="Expense Title"
-          required
-          placeholder="e.g. Savar Factory Electricity Bill"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <InputField
+            label="What For / Description"
+            required
+            placeholder="e.g. Savar Factory Electricity Bill"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+          <InputField
+            label="Bought From / Shop (Optional)"
+            placeholder="Vendor or shop name"
+            value={boughtFrom}
+            onChange={(e) => setBoughtFrom(e.target.value)}
+          />
+        </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <InputField
@@ -123,7 +121,7 @@ export function ExpenseFormModal({ open, onClose }: Props) {
 
         <div className="grid gap-3 sm:grid-cols-2">
           <SelectField
-            label="Debit Account (Optional)"
+            label="Paid From Account (Optional)"
             value={bankAccountId}
             onChange={(e) => setBankAccountId(e.target.value)}
             options={[
