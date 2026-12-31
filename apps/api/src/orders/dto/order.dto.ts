@@ -57,6 +57,30 @@ export class SalesOrderItemDto {
   @IsOptional()
   @Transform(toNullableTrimmed)
   @IsString()
+  @MaxLength(40)
+  hsCode?: string | null;
+
+  @IsOptional()
+  @Transform(toNullableTrimmed)
+  @IsString()
+  @MaxLength(80)
+  styleNumber?: string | null;
+
+  @IsOptional()
+  @Transform(toNullableTrimmed)
+  @IsString()
+  @MaxLength(80)
+  poNumber?: string | null;
+
+  @IsOptional()
+  @Transform(toNullableTrimmed)
+  @IsString()
+  @MaxLength(60)
+  jobNumber?: string | null;
+
+  @IsOptional()
+  @Transform(toNullableTrimmed)
+  @IsString()
   @MaxLength(80)
   color?: string | null;
 
@@ -93,6 +117,11 @@ export class CreateOrderDto {
   @Transform(toNullableTrimmed)
   @IsString()
   contactId?: string | null;
+
+  @IsOptional()
+  @Transform(toNullableTrimmed)
+  @IsString()
+  buyingHouseId?: string | null;
 
   @IsOptional()
   @Transform(toNullableTrimmed)

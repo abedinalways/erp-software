@@ -153,6 +153,10 @@ export class OrdersService {
       return {
         itemCatalogueId: item.itemCatalogueId ?? null,
         itemName: item.itemName,
+        hsCode: item.hsCode ?? null,
+        styleNumber: item.styleNumber ?? null,
+        poNumber: item.poNumber ?? null,
+        jobNumber: item.jobNumber ?? null,
         color: item.color ?? null,
         measurement: item.measurement ?? null,
         uom: item.uom,
@@ -176,6 +180,7 @@ export class OrdersService {
         orderNumber,
         companyId: dto.companyId,
         contactId: dto.contactId ?? null,
+        buyingHouseId: dto.buyingHouseId ?? null,
         poNumber: dto.poNumber ?? null,
         endBuyer: dto.endBuyer ?? null,
         styleNumber: dto.styleNumber ?? null,

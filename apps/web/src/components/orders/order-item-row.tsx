@@ -1,9 +1,9 @@
 'use client';
 
+import { Fragment } from 'react';
 import {
   TRIM_UOMS,
   TRIM_UOM_LABELS,
-  type ItemCatalogueRecord,
   type TrimUom,
 } from '@expotrims/shared-types';
 import { Trash2 } from 'lucide-react';
@@ -14,143 +14,211 @@ import type { OrderDraftRow } from './use-order-form';
 interface OrderItemRowProps {
   index: number;
   row: OrderDraftRow;
-  catalogue: readonly ItemCatalogueRecord[];
   canRemove: boolean;
   onUpdate: (patch: Partial<OrderDraftRow>) => void;
-  onPickCatalogue: (catalogueId: string) => void;
+  onItemNameChange: (value: string) => void;
   onRemove: () => void;
 }
+
+const INPUT_CLASS =
+  'w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[var(--erp-accent)] focus:outline-none';
 
 export function OrderItemRow({
   index,
   row,
-  catalogue,
   canRemove,
   onUpdate,
-  onPickCatalogue,
+  onItemNameChange,
   onRemove,
 }: OrderItemRowProps) {
   const lineTotal = (Number(row.quantity) || 0) * (Number(row.rateUsd) || 0);
 
   return (
-    <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Item #{index + 1}
-        </span>
-        <div className="flex items-center gap-3">
-          <span className="text-sm font-semibold text-slate-900">
-            {formatTrimMoney(lineTotal, 'USD', 2)}
-          </span>
-          {canRemove && (
-            <button
-              type="button"
-              onClick={onRemove}
-              className="text-slate-400 hover:text-rose-600"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-      </div>
+    <Fragment>
+      {row.showItemRefs && (
+        <tr className="bg-slate-50/70">
+          <td colSpan={11} className="px-4 py-3">
+            <div className="grid gap-3 border-l-2 border-[var(--erp-accent)] pl-4 sm:grid-cols-3">
+              <label className="block space-y-1">
+                <span className="text-[11px] font-semibold text-slate-700">
+                  Style number
+                </span>
+                <input
+                  type="text"
+                  placeholder="e.g. ST-2026-88"
+                  value={row.styleNumber}
+                  onChange={(e) => onUpdate({ styleNumber: e.target.value })}
+                  className={INPUT_CLASS}
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-[11px] font-semibold text-slate-700">
+                  PO number
+                </span>
+                <input
+                  type="text"
+                  placeholder="e.g. PO-8841"
+                  value={row.poNumber}
+                  onChange={(e) => onUpdate({ poNumber: e.target.value })}
+                  className={INPUT_CLASS}
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-[11px] font-semibold text-slate-700">
+                  Job number
+                </span>
+                <input
+                  type="text"
+                  placeholder="e.g. 72-26"
+                  value={row.jobNumber}
+                  onChange={(e) => onUpdate({ jobNumber: e.target.value })}
+                  className={INPUT_CLASS}
+                />
+              </label>
+            </div>
+          </td>
+        </tr>
+      )}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-        <select
-          value={row.itemCatalogueId}
-          onChange={(e) => onPickCatalogue(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-700 lg:col-span-2"
-        >
-          <option value="">Pick from Item Catalogue...</option>
-          {catalogue.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.code} — {item.name}
-            </option>
-          ))}
-        </select>
+      <tr className="hover:bg-slate-50/50">
+        <td className="whitespace-nowrap px-3 py-2.5">
+          <div className="flex items-center gap-2">
+            <span className="w-4 text-xs font-medium text-slate-500">
+              {index + 1}
+            </span>
+            <input
+              type="checkbox"
+              checked={row.showItemRefs}
+              onChange={(e) => onUpdate({ showItemRefs: e.target.checked })}
+              title="Add per-item Style, PO and Job numbers"
+              className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[var(--erp-accent)]"
+            />
+          </div>
+        </td>
 
-        <input
-          type="text"
-          placeholder="Item Name *"
-          value={row.itemName}
-          onChange={(e) => onUpdate({ itemName: e.target.value })}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-xs lg:col-span-2"
-          required
-        />
+        <td className="min-w-[210px] px-2 py-2.5">
+          <input
+            type="text"
+            list="expotrims-catalogue-list"
+            placeholder="Select or type item..."
+            value={row.itemName}
+            onChange={(e) => onItemNameChange(e.target.value)}
+            className={INPUT_CLASS}
+          />
+        </td>
 
-        <input
-          type="text"
-          placeholder="Color / Shade"
-          value={row.color}
-          onChange={(e) => onUpdate({ color: e.target.value })}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-        />
+        <td className="w-28 px-1.5 py-2.5">
+          <input
+            type="text"
+            placeholder="5806.31"
+            value={row.hsCode}
+            onChange={(e) => onUpdate({ hsCode: e.target.value })}
+            className={`${INPUT_CLASS} font-mono`}
+          />
+        </td>
 
-        <input
-          type="text"
-          placeholder="Measurement (e.g. 10mm)"
-          value={row.measurement}
-          onChange={(e) => onUpdate({ measurement: e.target.value })}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-        />
-      </div>
+        <td className="w-28 px-1.5 py-2.5">
+          <input
+            type="text"
+            placeholder="Color"
+            value={row.color}
+            onChange={(e) => onUpdate({ color: e.target.value })}
+            className={INPUT_CLASS}
+          />
+        </td>
 
-      <div className="grid gap-3 sm:grid-cols-4">
-        <select
-          value={row.uom}
-          onChange={(e) => onUpdate({ uom: e.target.value as TrimUom })}
-          className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs"
-        >
-          {TRIM_UOMS.map((uom) => (
-            <option key={uom} value={uom}>
-              {TRIM_UOM_LABELS[uom].label} ({TRIM_UOM_LABELS[uom].shortLabel})
-            </option>
-          ))}
-        </select>
+        <td className="w-32 px-1.5 py-2.5">
+          <input
+            type="text"
+            placeholder="e.g. 10mm"
+            value={row.measurement}
+            onChange={(e) => onUpdate({ measurement: e.target.value })}
+            className={INPUT_CLASS}
+          />
+        </td>
 
-        <input
-          type="number"
-          min="0.01"
-          step="0.01"
-          placeholder="Quantity *"
-          value={row.quantity}
-          onChange={(e) => onUpdate({ quantity: e.target.value })}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-          required
-        />
-
-        <input
-          type="number"
-          min="0"
-          step="0.0001"
-          placeholder="Rate USD (4-dec) *"
-          value={row.rateUsd}
-          onChange={(e) => onUpdate({ rateUsd: e.target.value })}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
-          required
-        />
-
-        <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+        <td className="px-2 py-2.5 text-center">
           <input
             type="checkbox"
             checked={row.splitBySize}
             onChange={(e) => onUpdate({ splitBySize: e.target.checked })}
-            className="h-3.5 w-3.5 rounded border-slate-300 accent-[var(--erp-accent)]"
+            title="Split quantity by size (S, M, L...)"
+            className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[var(--erp-accent)]"
           />
-          <span>Split by size</span>
-        </label>
-      </div>
+        </td>
+
+        <td className="w-24 px-1.5 py-2.5">
+          <select
+            value={row.uom}
+            onChange={(e) => onUpdate({ uom: e.target.value as TrimUom })}
+            className={INPUT_CLASS}
+          >
+            {TRIM_UOMS.map((uom) => (
+              <option key={uom} value={uom}>
+                {TRIM_UOM_LABELS[uom].shortLabel}
+              </option>
+            ))}
+          </select>
+        </td>
+
+        <td className="w-28 px-1.5 py-2.5">
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="0"
+            value={row.quantity}
+            onChange={(e) => onUpdate({ quantity: e.target.value })}
+            className={`${INPUT_CLASS} text-right font-mono`}
+          />
+        </td>
+
+        <td className="w-28 px-1.5 py-2.5">
+          <input
+            type="number"
+            min="0"
+            step="0.0001"
+            placeholder="0.0000"
+            value={row.rateUsd}
+            onChange={(e) => onUpdate({ rateUsd: e.target.value })}
+            className={`${INPUT_CLASS} text-right font-mono`}
+          />
+        </td>
+
+        <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono text-xs font-semibold text-slate-900">
+          {formatTrimMoney(lineTotal, 'USD', 2)}
+        </td>
+
+        <td className="px-2 py-2.5 text-center">
+          <button
+            type="button"
+            disabled={!canRemove}
+            onClick={onRemove}
+            aria-label="Remove item row"
+            className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-30"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        </td>
+      </tr>
 
       {row.splitBySize && (
-        <OrderSizeEditor
-          splits={row.sizeBreakdown}
-          onChange={(sizeBreakdown, totalQty) =>
-            onUpdate({
-              sizeBreakdown,
-              quantity: totalQty > 0 ? String(totalQty) : row.quantity,
-            })
-          }
-        />
+        <tr className="bg-emerald-50/40">
+          <td colSpan={11} className="px-4 py-3">
+            <div className="border-l-2 border-[var(--erp-accent)] pl-4">
+              <OrderSizeEditor
+                splits={row.sizeBreakdown}
+                onChange={(sizeBreakdown, totalQty) =>
+                  onUpdate({
+                    sizeBreakdown,
+                    quantity: totalQty > 0 ? String(totalQty) : row.quantity,
+                  })
+                }
+              />
+            </div>
+          </td>
+        </tr>
       )}
-    </div>
+    </Fragment>
   );
 }

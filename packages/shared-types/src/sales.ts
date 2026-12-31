@@ -8,6 +8,10 @@ export interface OrderSizeSplit {
 export interface SalesOrderItemInput {
   itemCatalogueId?: string | null;
   itemName: string;
+  hsCode?: string | null;
+  styleNumber?: string | null;
+  poNumber?: string | null;
+  jobNumber?: string | null;
   color?: string | null;
   measurement?: string | null;
   uom: TrimUom;
@@ -67,6 +71,7 @@ export interface SalesOrderDetailRecord extends SalesOrderRecord {
 export interface CreateOrderRequest {
   companyId: string;
   contactId?: string | null;
+  buyingHouseId?: string | null;
   poNumber?: string | null;
   endBuyer?: string | null;
   styleNumber?: string | null;
