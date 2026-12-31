@@ -148,6 +148,12 @@ export const accountsApi = baseApi.injectEndpoints({
       providesTags: ['Expenses'],
     }),
 
+    getExpenseById: builder.query<ExpenseRecord, string>({
+      query: (id) => `/expenses/${id}`,
+      transformResponse: (res: ApiSuccessResponse<ExpenseRecord>) => res.data,
+      providesTags: ['Expenses'],
+    }),
+
     createExpense: builder.mutation<ExpenseRecord, CreateExpensePayload>({
       query: (body) => ({
         url: '/expenses',
@@ -180,6 +186,7 @@ export const {
   useCancelSupplierBillMutation,
   useListExpensesQuery,
   useGetExpenseAnalyticsQuery,
+  useGetExpenseByIdQuery,
   useCreateExpenseMutation,
   useDeleteExpenseMutation,
 } = accountsApi;

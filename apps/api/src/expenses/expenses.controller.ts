@@ -46,6 +46,12 @@ export class ExpensesController {
     return this.expensesService.getMonthlyAnalytics(month);
   }
 
+  @Get(':id')
+  @RequirePermissions(PERMISSIONS.EXPENSES_VIEW)
+  findById(@Param('id') id: string) {
+    return this.expensesService.findById(id);
+  }
+
   @Post()
   @RequirePermissions(PERMISSIONS.EXPENSES_CREATE)
   @Auditable('Expense', 'EXPENSE_CREATED')
