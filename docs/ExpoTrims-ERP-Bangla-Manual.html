@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExpoTrims Enterprise ERP — বাংলা ব্যবহার নির্দেশিকা</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --emerald: #1e7e4e;
+      --emerald-dark: #0c2418;
+      --emerald-soft: #ecfdf5;
+      --canvas: #f5f7fb;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.75;
+      font-size: 15px;
+    }
+    .page {
+      max-width: 960px;
+      margin: 28px auto;
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--emerald-dark) 0%, #144d31 65%, var(--emerald) 100%);
+      color: #ffffff;
+      padding: 36px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0 0 8px 0;
+      font-size: 28px;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0;
+      color: #d1fae5;
+      font-size: 14px;
+    }
+    .print-btn {
+      background: #ffffff;
+      color: var(--emerald-dark);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .print-btn:hover { background: var(--emerald-soft); }
+    .content { padding: 34px 40px; }
+    h2 {
+      color: var(--emerald-dark);
+      font-size: 20px;
+      margin: 30px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--emerald-soft);
+    }
+    h2:first-child { margin-top: 0; }
+    h3 {
+      color: var(--emerald);
+      font-size: 16px;
+      margin: 20px 0 8px;
+    }
+    .info-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .info-card {
+      background: var(--emerald-soft);
+      border: 1px solid #bbf7d0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 13px;
+    }
+    .info-card strong { display: block; color: var(--emerald-dark); font-size: 13px; }
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 16px 0 22px;
+    }
+    .flow-step {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--emerald);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .flow-num {
+      display: inline-block;
+      background: var(--emerald);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .flow-step strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .flow-step span { font-size: 12.5px; color: var(--muted); display: block; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 20px;
+      font-size: 13.5px;
+    }
+    th {
+      background: #f1f5f9;
+      color: var(--ink);
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--border);
+      font-weight: 700;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .pill {
+      display: inline-block;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .check-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fcfdfd;
+    }
+    .check-box h4 {
+      margin: 0 0 8px;
+      color: var(--emerald);
+      font-size: 15px;
+    }
+    .check-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .check-box li { margin-bottom: 5px; }
+    .callout {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 13.5px;
+      margin: 16px 0;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      padding: 18px 40px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    @media print {
+      body { background: #ffffff; font-size: 13px; }
+      .page { margin: 0; border: none; border-radius: 0; box-shadow: none; max-width: none; }
+      .print-btn { display: none; }
+      .flow-step, .check-box, table { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <div class="brand-badge">ExpoTrims Industries Ltd. | ExpoTrims House · v1.6.0</div>
+        <h1>এক্সপোট্রিমস ইআরপি — সহজ বাংলা ব্যবহার নির্দেশিকা</h1>
+        <p>গার্মেন্টস ট্রিমস ও এক্সেসরিজ ব্যবসার অর্ডার থেকে প্রোডাকশন, ডেলিভারি, এলসি, বিল ও হিসাব ব্যবস্থাপনার সম্পূর্ণ গাইড</p>
+      </div>
+      <button class="print-btn" onclick="window.print()">প্রিন্ট / PDF সেভ করুন</button>
+    </header>
+
+    <main class="content">
+      <div class="info-bar">
+        <div class="info-card">
+          <strong>হেড অফিস</strong>
+          হাউজ ৪৮২ (২য় তলা), রোড ০৩, সেক্টর ১২, উত্তরা, ঢাকা-১২৩০
+        </div>
+        <div class="info-card">
+          <strong>ফ্যাক্টরি</strong>
+          ৫২/১, পশ্চিম রাজাশন, সাভার, ঢাকা-১৩৪০
+        </div>
+        <div class="info-card">
+          <strong>সার্টিফিকেশন</strong>
+          OEKO-TEX® Std 100 (#11-67447) · ISO 9001:2015 · amfori BSCI
+        </div>
+      </div>
+
+      <h2>১. এই সফটওয়্যারটি কী কাজ করে?</h2>
+      <p>
+        <strong>ExpoTrims Enterprise ERP</strong> হলো আমাদের কোম্পানির ২৪টি ট্রিমস ও এক্সেসরিজ ইউনিটের (ড্র-স্ট্রিং, ইলাস্টিক, টুইল টেপ, ওভেন/প্রিন্টেড লেবেল, হ্যাংট্যাগ, পলিব্যাগ, বাটন, মেটাল, সুইং থ্রেড ইত্যাদি) দৈনন্দিন কাজ একটি জায়গায় সহজভাবে চালানোর সফটওয়্যার। খাতা-কলম বা আলাদা এক্সেল শিটের বদলে এখানে একজন কর্মী ডেটা এন্ট্রি করলে সংশ্লিষ্ট বাকি ডিপার্টমেন্টগুলো সাথে সাথেই তা দেখতে পায়।
+      </p>
+
+      <h2>২. পুরো কাজের সহজ ধাপ (অর্ডার থেকে টাকা আদায় পর্যন্ত)</h2>
+      <div class="flow-grid">
+        <div class="flow-step">
+          <span class="flow-num">ধাপ ১</span>
+          <strong>ফ্যাক্টরি ও বায়িং হাউস</strong>
+          <span>গার্মেন্টস ফ্যাক্টরি, ক্রেডিট লিমিট ও মার্চেন্ডাইজারদের তথ্য সেভ করা।</span>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">ধাপ ২</span>
+          <strong>স্যাম্পল ও ল্যাব-ডিপ</strong>
+          <span>স্যাম্পল কস্টিং এবং ডাইং ল্যাব থেকে রং (Shade A/B/C) অ্যাপ্রুভ নেওয়া।</span>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">ধাপ ৩</span>
+          <strong>সেলস অর্ডার ও অ্যাপ্রুভাল</strong>
+          <span>এক্সেল-স্টাইল টেবিলে অর্ডার এন্ট্রি (HS কোড, সাইজ ও ৪-দশমিক রেটসহ) ও অ্যাপ্রুভ।</span>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">ধাপ ৪</span>
+          <strong>প্রসেসিং রাউটিং হাব</strong>
+          <span>১-ক্লিকে ঠিক করা—স্টক থেকে যাবে, ফ্যাক্টরিতে তৈরি হবে নাকি কেনা হবে।</span>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">ধাপ ৫</span>
+          <strong>প্রোডাকশন ও শপ-ফ্লোর</strong>
+          <span>সাভার ফ্যাক্টরিতে ডাই লট থেকে সুতা ইস্যু এবং QC ভালো/নষ্ট মাল এন্ট্রি।</span>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">ধাপ ৬</span>
+          <strong>ডেলিভারি চালান ও স্টিকার</strong>
+          <span>চালান, গেট পাস ও কার্টন বারকোড স্টিকার প্রিন্ট এবং বায়ার রিসিভ কনফার্ম।</span>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">ধাপ ৭</span>
+          <strong>পিআই (PI) ও এলসি (L/C)</strong>
+          <span>এক বা একাধিক অর্ডারের PI, ব্যাক-টু-ব্যাক এলসি ও Negotiation Pack প্রিন্ট।</span>
+        </div>
+        <div class="flow-step">
+          <span class="flow-num">ধাপ ৮</span>
+          <strong>বিল, ব্যাংক ও খরচ</strong>
+          <span>বায়ার বিল, Mushak-6.3, টাকা রিসিভ, সাপ্লায়ার বিল ও কনভেয়েন্স ক্লেইম।</span>
+        </div>
+      </div>
+
+      <h2>৩. প্রতিটি মেনু ও তার সহজ কাজ</h2>
+
+      <h3>ক) সেলস ও মার্কেটিং (Sales)</h3>
+      <table>
+        <thead><tr><th style="width:26%">মেনু</th><th>সহজ ভাষায় কী করবেন</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill">Factories</span></td><td>গার্মেন্টস ফ্যাক্টরির নাম, ঠিকানা, ক্রেডিট লিমিট এবং একাধিক মার্চেন্ডাইজারের নম্বর যোগ করা।</td></tr>
+          <tr><td><span class="pill">Buying houses</span></td><td>যেসব বায়িং হাউসের মাধ্যমে অর্ডার আসে তাদের তথ্য সংরক্ষণ করা।</td></tr>
+          <tr><td><span class="pill">Samples</span></td><td>স্যাম্পল রিকোয়েস্ট, কাঁচামাল/ওভারহেড খরচ এবং ৪-দশমিক কোটেশন রেট হিসাব করা।</td></tr>
+          <tr><td><span class="pill">Orders</span></td><td><strong>New Order</strong>-এ আইটেম বাছলেই HS কোড অটো বসে। বাম পাশের টিক-বক্সে ক্লিক করে প্রতি আইটেমের আলাদা <strong>Style, PO, Job No</strong> এবং <strong>Sizes</strong> টিক করে <code>S, M, L</code> ভাগ করা যায়।</td></tr>
+          <tr><td><span class="pill">PI</span></td><td>এক বা একাধিক অর্ডার মিলে একসাথে ব্যাংক তথ্য ও শর্তসহ Proforma Invoice তৈরি ও প্রিন্ট করা।</td></tr>
+        </tbody>
+      </table>
+
+      <h3>খ) প্রোডাকশন, ল্যাব ও ডেলিভারি (Production)</h3>
+      <table>
+        <thead><tr><th style="width:26%">মেনু</th><th>সহজ ভাষায় কী করবেন</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill">Processing</span></td><td>অ্যাপ্রুভড অর্ডারগুলোকে ১-ক্লিকে <strong>From stock</strong> (রেডি স্টক), <strong>Production</strong> (জব কার্ড) অথবা <strong>Purchase</strong> (PO)-এ পাঠানো।</td></tr>
+          <tr><td><span class="pill">Production orders</span></td><td>মেশিন/ডিপার্টমেন্ট অনুযায়ী জব কার্ড দেখা, নির্দিষ্ট ডাই লটের সুতা ইস্যু (<code>Issue RM</code>) ও QC এন্ট্রি (<code>Log QC</code>)।</td></tr>
+          <tr><td><span class="pill">Shop-floor mode</span></td><td>সাভার ফ্যাক্টরির সুপারভাইজারদের জন্য ট্যাবলেট-বান্ধব বড় বাটনের স্ক্রিন (<code>Issue Yarn</code> ও <code>Log QC</code>)।</td></tr>
+          <tr><td><span class="pill">BOM &amp; Consumption</span></td><td>প্রতি ১,০০০ গজ/পিস ট্রিমস-এ কতটুকু সুতা লাগে তার রেসিপি ও অর্ডারের আগে স্টক শর্টেজ চেক করা।</td></tr>
+          <tr><td><span class="pill">Lab-Dip &amp; Compliance</span></td><td>ডাইং ল্যাবের কালার শেড অ্যাপ্রুভাল এবং সাপ্লায়ারদের <strong>OEKO-TEX / FSC</strong> সার্টিফিকেটের মেয়াদ অ্যালার্ট।</td></tr>
+          <tr><td><span class="pill">Delivery</span></td><td>চালান ও গেট পাস প্রিন্ট, <code>100×70mm</code> বারকোড স্টিকার প্রিন্ট, এবং বায়ার মাল বুঝে নিলে <code>Mark received</code> (রিজেক্ট হলে অটো Wastage-এ জমা হয়)।</td></tr>
+        </tbody>
+      </table>
+
+      <h3>গ) স্টোর ও পারচেজ (Stock)</h3>
+      <table>
+        <thead><tr><th style="width:26%">মেনু</th><th>সহজ ভাষায় কী করবেন</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill">Inventory</span></td><td>রেডি ফিনিশড গুডস স্টক দেখা এবং ম্যানুয়াল স্টক ইন/আউট।</td></tr>
+          <tr><td><span class="pill">Raw materials</span></td><td>সুতা ও কাঁচামালের কালার শেড ও ডাই লট অনুযায়ী স্টক এবং লো-স্টক অ্যালার্ট দেখা।</td></tr>
+          <tr><td><span class="pill">Wastage</span></td><td>প্রোডাকশন বা ডেলিভারি রিজেকশন থেকে জমে থাকা ওয়েস্টেজ/ঝুট ও তার বিক্রির হিসাব।</td></tr>
+          <tr><td><span class="pill">Purchase &amp; Suppliers</span></td><td><code>BDT</code> বা <code>USD</code>-তে PO তৈরি, মাল এলে <strong>Receive (GRN)</strong> এবং সাপ্লায়ারদের তথ্য রাখা।</td></tr>
+        </tbody>
+      </table>
+
+      <h3>ঘ) কমার্শিয়াল ও ব্যাংকিং (Commercial)</h3>
+      <table>
+        <thead><tr><th style="width:26%">মেনু</th><th>সহজ ভাষায় কী করবেন</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill">PI statement</span></td><td>প্রতিটি PI কোন ধাপে আছে (<code>PI made → LC received → Delivered → Billed → Paid</code>) তা দেখা।</td></tr>
+          <tr><td><span class="pill">LC statement</span></td><td>ব্যাক-টু-ব্যাক এলসি স্টেজ, একাধিক PI লিংক, অ্যামেন্ডমেন্ট, Utilization % বার ও <strong>Bank Negotiation Pack</strong> প্রিন্ট।</td></tr>
+          <tr><td><span class="pill">Bills</span></td><td>ডেলিভারি হওয়া চালান থেকে কমার্শিয়াল/ক্যাশ বিল, <strong>VAT Mushak-6.3</strong> প্রিন্ট এবং বায়ারের পেমেন্ট রিসিভ।</td></tr>
+          <tr><td><span class="pill">Bank accounts</span></td><td>ব্যাংক/ওভারড্রাফট, bKash/Nagad (MFS) ও ক্যাশ ভল্টের ব্যালেন্স এবং <strong>Contra Transfer</strong>।</td></tr>
+          <tr><td><span class="pill">Bond register</span></td><td>কাস্টমস বন্ড ফর্ম-১৬ অনুযায়ী বন্ডেড কাঁচামালের Received / Issued / Closing স্টক ও লট স্টিকার।</td></tr>
+        </tbody>
+      </table>
+
+      <h3>ঙ) অ্যাকাউন্টস, খরচ ও রিপোর্ট (Accounts)</h3>
+      <table>
+        <thead><tr><th style="width:26%">মেনু</th><th>সহজ ভাষায় কী করবেন</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill">Receivables</span></td><td>বায়ারদের কাছে পাওনা টাকা এবং ৩০/৬০/৯০+ দিন বকেয়া (Aging) তালিকা।</td></tr>
+          <tr><td><span class="pill">Payables &amp; Supplier bills</span></td><td>সাপ্লায়ারদের পাওনা, বিল না হওয়া GRN-এর হিসাব, Supplier Bill তৈরি ও পেমেন্ট।</td></tr>
+          <tr><td><span class="pill">Expenses</span></td><td>১৬টি ক্যাটাগরির মাসিক খরচ, <strong>Conveyance Claim Form</strong> (অ্যাডভান্স সমন্বয় ও কথায় টাকাসহ) এবং প্রিন্টেবল ভাউচার।</td></tr>
+          <tr><td><span class="pill">Reports</span></td><td>অর্ডার বুক, এলসি, ফ্যাক্টরি QC Yield, সেরা বায়ার এবং ১-ক্লিকে <strong>Excel/CSV ডাউনলোড</strong>।</td></tr>
+        </tbody>
+      </table>
+
+      <h2>৪. কনভেয়েন্স ক্লেইম (Conveyance Claim) জমা দেওয়ার সহজ নিয়ম</h2>
+      <div class="callout">
+        <strong>স্টাফদের যাতায়াত বিল করার নিয়ম:</strong> সাইডবার থেকে <strong>Expenses</strong> → উপরের ডানে <strong>Conveyance Claim</strong> বাটনে ক্লিক করুন → অ্যাডভান্স নিয়ে থাকলে <strong>Advance Taken (৳)</strong> লিখুন → প্রতিটি যাতায়াতের বিবরণ (যেমন: <em>Office to Savar</em>) ও টাকা লিখুন (প্রয়োজনে <code>+ Add Row</code> দিন) → নিচে কথায় টাকা অটোমেটিক চলে আসবে → <strong>Submit Claim &amp; Print Voucher</strong> চাপলেই অফিশিয়াল ভাউচার প্রিন্ট হয়ে যাবে।
+      </div>
+
+      <h2>৫. কোন স্টাফ প্রতিদিন কী করবেন? (দৈনিক চেকলিস্ট)</h2>
+      <div class="checklist">
+        <div class="check-box">
+          <h4>মার্কেটিং ও মার্চেন্ডাইজিং</h4>
+          <ul>
+            <li>নতুন ফ্যাক্টরি ও মার্চেন্ডাইজার যোগ করুন।</li>
+            <li>স্যাম্পল ও ল্যাব-ডিপ স্ট্যাটাস আপডেট করুন।</li>
+            <li>অর্ডার কনফার্ম হলে <strong>New Order</strong> সাবমিট করুন।</li>
+            <li>অ্যাপ্রুভড অর্ডার থেকে <strong>PI</strong> প্রিন্ট করে ফ্যাক্টরিতে পাঠান।</li>
+          </ul>
+        </div>
+        <div class="check-box">
+          <h4>সাভার ফ্যাক্টরি ও প্রোডাকশন</h4>
+          <ul>
+            <li><strong>Processing</strong> থেকে অর্ডার <code>Production</code> / <code>From stock</code>-এ পাঠান।</li>
+            <li>ট্যাবলেটে <strong>Shop-floor mode</strong> খুলে <code>Issue Yarn</code> দিন।</li>
+            <li>শিফট শেষে <code>Log QC</code>-তে ভালো ও নষ্ট মাল এন্ট্রি দিন।</li>
+          </ul>
+        </div>
+        <div class="check-box">
+          <h4>স্টোর ও ডেলিভারি টিম</h4>
+          <ul>
+            <li>কাঁচামাল এলে <strong>Purchase → Receive (GRN)</strong> করুন।</li>
+            <li>মাল রেডি হলে <strong>Delivery → New Challan</strong> + স্টিকার প্রিন্ট করুন।</li>
+            <li>ফ্যাক্টরি বুঝে নিলে <code>Mark received</code> কনফার্ম করুন।</li>
+          </ul>
+        </div>
+        <div class="check-box">
+          <h4>কমার্শিয়াল ও অ্যাকাউন্টস</h4>
+          <ul>
+            <li>ডেলিভারি চালান থেকে <strong>Bills</strong> ও <strong>Mushak-6.3</strong> বানান।</li>
+            <li><strong>LC statement</strong> আপডেট ও Negotiation Pack প্রিন্ট করুন।</li>
+            <li>টাকা এলে <code>Receive</code> করুন এবং দৈনন্দিন <strong>Expenses</strong> এন্ট্রি দিন।</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>৬. দ্রুত টিপস ও নিরাপত্তা</h2>
+      <ul>
+        <li>যেকোনো পেজ থেকে কিবোর্ডে <strong>Ctrl + K</strong> চাপলেই কুইক সার্চ বক্স খুলবে—নাম লিখেই যেকোনো মেনুতে যাওয়া যাবে।</li>
+        <li>যেসব অর্ডারের ডেলিভারি ৭ দিনের মধ্যে বাকি আছে, সেগুলোর পাশে লাল রঙের <strong>Xd left / Overdue</strong> সতর্কতা ব্যাজ দেখা যাবে।</li>
+        <li>কাজ শেষে অবশ্যই উপরের ডান কোনা থেকে <strong>Log out</strong> করুন এবং নিজের পাসওয়ার্ড কখনো অন্যকে দেবেন না।</li>
+      </ul>
+    </main>
+
+    <footer>
+      ExpoTrims Industries Ltd. | ExpoTrims House · উত্তরা হেড অফিস ও সাভার ফ্যাক্টরি, ঢাকা, বাংলাদেশ · expobd.net
+    </footer>
+  </div>
+</body>
+</html>
