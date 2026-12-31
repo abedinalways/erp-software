@@ -1,10 +1,25 @@
 'use client';
 
 import { TRIM_UOM_LABELS } from '@expotrims/shared-types';
-import { Printer } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import {
+  PrintComplianceFooter,
+  PrintLetterhead,
+} from '@/components/print/print-letterhead';
+import { PrintMetaGrid } from '@/components/print/print-meta-grid';
+import { PrintSheetShell } from '@/components/print/print-sheet-shell';
 import { useGetDeliveryChallanByIdQuery } from '@/store/api/delivery.api';
 import { useGetOrganizationQuery } from '@/store/api/organization.api';
+
+function formatDateLabel(value?: string | null): string {
+  if (!value) {
+    return '—';
+  }
+  return new Date(value).toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}
 
 export function ChallanPrintSheet({ challanId }: { challanId: string }) {
   const { data: challan, isLoading } = useGetDeliveryChallanByIdQuery(challanId);
@@ -14,70 +29,103 @@ export function ChallanPrintSheet({ challanId }: { challanId: string }) {
     return <p className="p-8 text-sm text-slate-500">Loading Challan...</p>;
   }
 
+  const totalQty = challan.items.reduce(
+    (sum, item) => sum + Number(item.quantityDelivered),
+    0,
+  );
+  const uniqueUoms = Array.from(new Set(challan.items.map((item) => item.uom)));
+  const firstUom = uniqueUoms.length === 1 ? uniqueUoms[0] : undefined;
+  const singleUom = firstUom
+    ? TRIM_UOM_LABELS[firstUom]?.shortLabel ?? firstUom
+    : '';
+  const vehicleInfo = [
+    challan.vehicleNumber,
+    challan.driverName,
+    challan.driverPhone,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
-    <div className="min-h-screen bg-slate-100 py-8 print:bg-white print:py-0">
-      <div className="mx-auto mb-4 flex max-w-4xl justify-end px-4 print:hidden">
-        <Button type="button" onClick={() => window.print()}>
-          <Printer className="h-4 w-4" />
-          Print Delivery Challan
-        </Button>
-      </div>
+    <PrintSheetShell>
+      <PrintLetterhead
+        org={org}
+        documentTitle="Delivery Challan"
+        documentNumber={challan.challanNumber}
+      />
 
-      <article className="mx-auto max-w-4xl rounded-xl border border-slate-200 bg-white p-8 shadow-sm print:rounded-none print:border-0 print:p-0 print:shadow-none">
-        <header className="border-b-2 border-slate-900 pb-4 text-center">
-          <h1 className="text-2xl font-bold text-slate-900">
-            {org?.name ?? 'ExpoTrims House'}
-          </h1>
-          <p className="text-xs text-slate-600">{org?.factoryAddress ?? ''}</p>
-          <p className="mt-3 inline-block rounded border border-slate-900 px-4 py-1 text-xs font-bold uppercase tracking-widest">
-            Delivery Challan &amp; Gate Pass
-          </p>
-        </header>
+      <PrintMetaGrid
+        left={[
+          { label: 'Challan No', value: challan.challanNumber },
+          { label: 'Gate Pass No', value: challan.gatePassNumber },
+          { label: 'Dispatched Date', value: formatDateLabel(challan.dispatchedAt) },
+        ]}
+        right={[
+          { label: 'Deliver To', value: challan.companyName },
+          { label: 'Address', value: challan.companyAddress ?? '—' },
+          { label: 'Vehicle / Driver', value: vehicleInfo || '—' },
+        ]}
+      />
 
-        <section className="my-5 grid grid-cols-2 gap-4 text-xs">
-          <div className="space-y-1">
-            <p><span className="font-semibold">Deliver To:</span> {challan.companyName}</p>
-            <p className="text-slate-600">{challan.companyAddress ?? ''}</p>
-            <p><span className="font-semibold">Vehicle / Driver:</span> {[challan.vehicleNumber, challan.driverName, challan.driverPhone].filter(Boolean).join(' · ') || '—'}</p>
-          </div>
-          <div className="space-y-1 text-right">
-            <p><span className="font-semibold">Challan #:</span> {challan.challanNumber}</p>
-            <p><span className="font-semibold">Gate Pass #:</span> {challan.gatePassNumber}</p>
-            <p><span className="font-semibold">Dispatched:</span> {new Date(challan.dispatchedAt).toLocaleDateString()}</p>
-          </div>
-        </section>
-
-        <table className="w-full border-collapse border border-slate-300 text-xs">
-          <thead>
-            <tr className="bg-slate-100">
-              <th className="border border-slate-300 px-2 py-2 text-left">Order #</th>
-              <th className="border border-slate-300 px-2 py-2 text-left">Item &amp; Spec</th>
-              <th className="border border-slate-300 px-2 py-2 text-right">Delivered Qty</th>
+      <table className="w-full border-collapse border border-slate-900 text-xs">
+        <thead>
+          <tr className="bg-slate-100 text-[11px] font-bold uppercase text-slate-900">
+            <th className="w-10 border border-slate-900 px-2 py-1.5 text-center">SL</th>
+            <th className="w-28 border border-slate-900 px-2 py-1.5 text-left">ORDER #</th>
+            <th className="border border-slate-900 px-2.5 py-1.5 text-left">ITEM NAME</th>
+            <th className="border border-slate-900 px-2 py-1.5 text-center">COLOR</th>
+            <th className="border border-slate-900 px-2 py-1.5 text-center">MEASUREMENT</th>
+            <th className="w-28 border border-slate-900 px-2.5 py-1.5 text-right">DELIVERED QTY</th>
+            <th className="w-16 border border-slate-900 px-2 py-1.5 text-center">UOM</th>
+          </tr>
+        </thead>
+        <tbody>
+          {challan.items.map((item, idx) => (
+            <tr key={item.id}>
+              <td className="border border-slate-900 px-2 py-1.5 text-center align-top">
+                {idx + 1}
+              </td>
+              <td className="border border-slate-900 px-2 py-1.5 align-top font-mono text-[11px]">
+                {item.orderNumber}
+              </td>
+              <td className="border border-slate-900 px-2.5 py-1.5 align-top font-medium text-slate-900">
+                {item.itemName}
+              </td>
+              <td className="border border-slate-900 px-2 py-1.5 text-center align-top">
+                {item.color ?? '—'}
+              </td>
+              <td className="border border-slate-900 px-2 py-1.5 text-center align-top">
+                {item.measurement ?? '—'}
+              </td>
+              <td className="border border-slate-900 px-2.5 py-1.5 text-right align-top font-mono">
+                {Number(item.quantityDelivered).toLocaleString()}
+              </td>
+              <td className="border border-slate-900 px-2 py-1.5 text-center align-top">
+                {TRIM_UOM_LABELS[item.uom]?.shortLabel ?? item.uom}
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {challan.items.map((item) => (
-              <tr key={item.id}>
-                <td className="border border-slate-300 px-2 py-1.5 font-mono">{item.orderNumber}</td>
-                <td className="border border-slate-300 px-2 py-1.5">
-                  <span className="font-semibold">{item.itemName}</span>
-                  {item.color ? ` · ${item.color}` : ''}
-                  {item.measurement ? ` · ${item.measurement}` : ''}
-                </td>
-                <td className="border border-slate-300 px-2 py-1.5 text-right font-semibold">
-                  {item.quantityDelivered} {TRIM_UOM_LABELS[item.uom]?.shortLabel ?? item.uom}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+          ))}
+          <tr className="font-bold text-slate-900">
+            <td colSpan={5} className="border border-slate-900 px-2.5 py-1.5 text-right">
+              Total
+            </td>
+            <td className="border border-slate-900 px-2.5 py-1.5 text-right font-mono">
+              {totalQty.toLocaleString()}
+            </td>
+            <td className="border border-slate-900 px-2 py-1.5 text-center">
+              {singleUom || 'MIX'}
+            </td>
+          </tr>
+        </tbody>
+      </table>
 
-        <footer className="mt-16 grid grid-cols-3 gap-8 text-center text-xs">
-          <div className="border-t border-slate-400 pt-2">Storekeeper</div>
-          <div className="border-t border-slate-400 pt-2">Security / Gate Pass</div>
-          <div className="border-t border-slate-400 pt-2">Received By (Buyer)</div>
-        </footer>
-      </article>
-    </div>
+      <footer className="mt-16 grid grid-cols-3 gap-8 text-center text-xs font-medium text-slate-700">
+        <div className="border-t border-slate-500 pt-2">Storekeeper</div>
+        <div className="border-t border-slate-500 pt-2">Security / Gate Pass</div>
+        <div className="border-t border-slate-500 pt-2">Received By (Buyer)</div>
+      </footer>
+
+      <PrintComplianceFooter />
+    </PrintSheetShell>
   );
 }

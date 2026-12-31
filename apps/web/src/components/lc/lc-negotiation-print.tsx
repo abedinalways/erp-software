@@ -1,13 +1,20 @@
 'use client';
 
-import { Printer } from 'lucide-react';
 import {
   PrintComplianceFooter,
   PrintLetterhead,
 } from '@/components/print/print-letterhead';
-import { Button } from '@/components/ui/button';
-import { useGetOrganizationQuery } from '@/store/api/organization.api';
+import { PrintMetaGrid } from '@/components/print/print-meta-grid';
+import { PrintSheetShell } from '@/components/print/print-sheet-shell';
 import { useGetLcNegotiationPackQuery } from '@/store/api/commercial.api';
+import { useGetOrganizationQuery } from '@/store/api/organization.api';
+
+function formatUsd(value: number): string {
+  return `$${value.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
 
 export function LcNegotiationPrint({ lcId }: { lcId: string }) {
   const { data: pack, isLoading } = useGetLcNegotiationPackQuery(lcId);
@@ -24,129 +31,116 @@ export function LcNegotiationPrint({ lcId }: { lcId: string }) {
   const { lc, beneficiaryBank, bills } = pack;
 
   return (
-    <div className="min-h-screen bg-slate-100 py-8 print:bg-white print:py-0">
-      <div className="mx-auto max-w-4xl space-y-6 rounded-2xl bg-white p-10 shadow-sm print:max-w-none print:rounded-none print:p-6 print:shadow-none">
-        <PrintLetterhead
-          org={org}
-          documentTitle="L/C Bank Negotiation Pack"
-          documentNumber={lc.lcNumber}
-          action={
-            <Button onClick={() => window.print()}>
-              <Printer className="mr-1.5 h-4 w-4" />
-              Print Document Pack
-            </Button>
-          }
-        />
+    <PrintSheetShell>
+      <PrintLetterhead
+        org={org}
+        documentTitle="L/C Negotiation Pack"
+        documentNumber={lc.lcNumber}
+      />
 
-        <div className="grid gap-4 text-xs sm:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 p-4">
-            <p className="font-bold text-slate-900">Applicant / Buyer</p>
-            <p className="mt-1 font-semibold text-slate-800">{lc.companyName}</p>
-            <p className="text-slate-500">{pack.buyerAddress ?? 'Bangladesh'}</p>
-            <p className="mt-2 text-slate-600">Issuing Bank: {lc.issuingBank}</p>
-            <p className="text-slate-600">
-              Tenor: {lc.tenorDays} Days · Stage: {lc.status}
-            </p>
-          </div>
+      <PrintMetaGrid
+        left={[
+          { label: 'Applicant / Buyer', value: lc.companyName },
+          { label: 'Address', value: pack.buyerAddress ?? 'Bangladesh' },
+          { label: 'Issuing Bank', value: lc.issuingBank },
+          { label: 'Tenor / Stage', value: `${lc.tenorDays} Days · ${lc.status}` },
+        ]}
+        right={[
+          {
+            label: 'Beneficiary Bank',
+            value: beneficiaryBank?.bankName ?? beneficiaryBank?.name ?? '—',
+          },
+          { label: 'Branch', value: beneficiaryBank?.branchName ?? '—' },
+          { label: 'Account No', value: beneficiaryBank?.accountNumber ?? '—' },
+          {
+            label: 'SWIFT / Routing',
+            value: `${beneficiaryBank?.swiftCode ?? '—'} · ${beneficiaryBank?.routingNumber ?? '—'}`,
+          },
+        ]}
+      />
 
-          <div className="rounded-xl border border-slate-200 p-4">
-            <p className="font-bold text-slate-900">Beneficiary Negotiating Bank</p>
-            <p className="mt-1 font-semibold text-slate-800">
-              {beneficiaryBank?.bankName ?? beneficiaryBank?.name ?? '—'}
-            </p>
-            <p className="text-slate-500">
-              Branch: {beneficiaryBank?.branchName ?? '—'}
-            </p>
-            <p className="text-slate-600">
-              A/C: {beneficiaryBank?.accountNumber ?? '—'}
-            </p>
-            <p className="text-slate-600">
-              SWIFT: {beneficiaryBank?.swiftCode ?? '—'} · Routing:{' '}
-              {beneficiaryBank?.routingNumber ?? '—'}
-            </p>
-          </div>
-        </div>
-
-        <div>
-          <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-700">
-            Linked Proforma Invoices
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {lc.linkedPis.map((pi) => (
-              <span
-                key={pi.piId}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 font-mono text-xs text-slate-800"
-              >
-                {pi.piNumber} (${pi.piValueUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })})
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-700">
-            Commercial Bills & Delivery Challan Schedule
-          </h2>
-          <table className="w-full border-collapse text-xs">
-            <thead>
-              <tr className="border-y border-slate-200 bg-slate-50 text-left text-slate-600">
-                <th className="px-3 py-2">Bill #</th>
-                <th className="px-3 py-2">Bill Date</th>
-                <th className="px-3 py-2">Delivery Challans / Gate Passes</th>
-                <th className="px-3 py-2 text-right">Amount (USD)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {bills.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="px-3 py-4 text-center text-slate-500">
-                    No commercial bills linked yet. L/C Face Value shown below.
-                  </td>
-                </tr>
-              ) : (
-                bills.map((bill) => (
-                  <tr key={bill.id}>
-                    <td className="px-3 py-2 font-mono font-semibold">
-                      {bill.billNumber}
-                    </td>
-                    <td className="px-3 py-2">
-                      {new Date(bill.billDate).toLocaleDateString()}
-                    </td>
-                    <td className="px-3 py-2">
-                      {bill.challans
-                        .map((c) => `${c.challanNumber} (${c.gatePassNumber})`)
-                        .join(', ')}
-                    </td>
-                    <td className="px-3 py-2 text-right font-mono font-semibold">
-                      ${bill.totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs">
-          <div className="flex items-center justify-between font-bold text-slate-900">
-            <span>Total Negotiation Value (USD)</span>
-            <span className="font-mono text-base">
-              ${pack.totalNegotiationUsd.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-            </span>
-          </div>
-          <p className="mt-1.5 font-medium text-slate-700">
-            In Words: {pack.amountInWords}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-3 gap-6 pt-12 text-center text-xs text-slate-600">
-          <div className="border-t border-slate-300 pt-2">Prepared By (Commercial)</div>
-          <div className="border-t border-slate-300 pt-2">Verified By (Accounts)</div>
-          <div className="border-t border-slate-300 pt-2">Authorized Signatory</div>
-        </div>
-
-        <PrintComplianceFooter />
+      <div className="mb-3 text-xs">
+        <span className="font-bold text-slate-900">Linked Proforma Invoices: </span>
+        <span className="font-mono text-slate-800">
+          {lc.linkedPis
+            .map((pi) => `${pi.piNumber} (${formatUsd(pi.piValueUsd)})`)
+            .join(', ') || '—'}
+        </span>
       </div>
-    </div>
+
+      <table className="w-full border-collapse border border-slate-900 text-xs">
+        <thead>
+          <tr className="bg-slate-100 text-[11px] font-bold uppercase text-slate-900">
+            <th className="w-10 border border-slate-900 px-2 py-1.5 text-center">SL</th>
+            <th className="w-28 border border-slate-900 px-2 py-1.5 text-left">BILL #</th>
+            <th className="w-28 border border-slate-900 px-2 py-1.5 text-center">BILL DATE</th>
+            <th className="border border-slate-900 px-2.5 py-1.5 text-left">
+              DELIVERY CHALLANS / GATE PASSES
+            </th>
+            <th className="w-32 border border-slate-900 px-2.5 py-1.5 text-right">
+              AMOUNT IN USD
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {bills.length === 0 ? (
+            <tr>
+              <td
+                colSpan={5}
+                className="border border-slate-900 px-3 py-4 text-center text-slate-600"
+              >
+                No commercial bills linked yet. L/C Face Value shown below.
+              </td>
+            </tr>
+          ) : (
+            bills.map((bill, idx) => (
+              <tr key={bill.id}>
+                <td className="border border-slate-900 px-2 py-1.5 text-center align-top">
+                  {idx + 1}
+                </td>
+                <td className="border border-slate-900 px-2 py-1.5 align-top font-mono font-semibold">
+                  {bill.billNumber}
+                </td>
+                <td className="border border-slate-900 px-2 py-1.5 text-center align-top">
+                  {new Date(bill.billDate).toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                </td>
+                <td className="border border-slate-900 px-2.5 py-1.5 align-top">
+                  {bill.challans
+                    .map((c) => `${c.challanNumber} (${c.gatePassNumber})`)
+                    .join(', ')}
+                </td>
+                <td className="border border-slate-900 px-2.5 py-1.5 text-right align-top font-mono">
+                  {formatUsd(bill.totalAmount)}
+                </td>
+              </tr>
+            ))
+          )}
+          <tr className="font-bold text-slate-900">
+            <td colSpan={4} className="border border-slate-900 px-2.5 py-1.5 text-right">
+              Total Negotiation Value (USD)
+            </td>
+            <td className="border border-slate-900 px-2.5 py-1.5 text-right font-mono">
+              {formatUsd(pack.totalNegotiationUsd)}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p className="mt-3 text-xs font-bold text-slate-900">
+        In USD: {pack.amountInWords}
+      </p>
+
+      <footer className="mt-16 grid grid-cols-3 gap-6 text-center text-xs font-medium text-slate-700">
+        <div className="border-t border-slate-500 pt-2">Prepared By (Commercial)</div>
+        <div className="border-t border-slate-500 pt-2">Verified By (Accounts)</div>
+        <div className="border-t border-slate-500 pt-2">Authorized Signatory</div>
+      </footer>
+
+      <PrintComplianceFooter />
+    </PrintSheetShell>
   );
 }
