@@ -1,15 +1,22 @@
 'use client';
 
-import { Printer } from 'lucide-react';
 import {
   PrintComplianceFooter,
   PrintLetterhead,
 } from '@/components/print/print-letterhead';
-import { Button } from '@/components/ui/button';
+import { PrintMetaGrid } from '@/components/print/print-meta-grid';
+import { PrintSheetShell } from '@/components/print/print-sheet-shell';
 import { bdtAmountToWords } from '@/lib/bdt-words';
 import { useGetExpenseByIdQuery } from '@/store/api/accounts.api';
 import { useGetOrganizationQuery } from '@/store/api/organization.api';
 import { EXPENSE_CATEGORY_LABEL } from './expense-categories';
+
+function formatMoney(value: number): string {
+  return value.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
 
 export function ExpenseVoucherPrint({ expenseId }: { expenseId: string }) {
   const { data: expense, isLoading } = useGetExpenseByIdQuery(expenseId);
@@ -26,162 +33,132 @@ export function ExpenseVoucherPrint({ expenseId }: { expenseId: string }) {
   const isConveyance =
     expense.category === 'CONVEYANCE' || expense.lineItems.length > 0;
   const netPayable = Number((expense.amount - expense.advanceAmount).toFixed(2));
+  const voucherDate = new Date(expense.expenseDate).toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+  const submitter = [
+    expense.submittedBy ?? 'Accounts / Staff',
+    expense.designation ? `(${expense.designation})` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <div className="min-h-screen bg-slate-100 py-8 print:bg-white print:py-0">
-      <div className="mx-auto max-w-4xl space-y-6 rounded-2xl bg-white p-10 shadow-sm print:max-w-none print:rounded-none print:p-6 print:shadow-none">
-        <PrintLetterhead
-          org={org}
-          documentTitle={
-            isConveyance ? 'Conveyance Claim Voucher' : 'Expense Payment Voucher'
-          }
-          documentNumber={expense.expenseNumber}
-          action={
-            <Button onClick={() => window.print()}>
-              <Printer className="h-4 w-4" />
-              Print Voucher
-            </Button>
-          }
-        />
+    <PrintSheetShell>
+      <PrintLetterhead
+        org={org}
+        documentTitle={isConveyance ? 'Conveyance Voucher' : 'Expense Voucher'}
+        documentNumber={expense.expenseNumber}
+      />
 
-        <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-xs sm:grid-cols-3">
-          <div>
-            <p className="text-slate-500">Voucher Date</p>
-            <p className="font-mono font-bold text-slate-900">
-              {new Date(expense.expenseDate).toLocaleDateString()}
-            </p>
-          </div>
-          <div>
-            <p className="text-slate-500">Category / Heading</p>
-            <p className="font-bold text-slate-900">
-              {EXPENSE_CATEGORY_LABEL[expense.category] ?? expense.category}
-            </p>
-          </div>
-          <div>
-            <p className="text-slate-500">Submitted By</p>
-            <p className="font-bold text-slate-900">
-              {expense.submittedBy ?? 'Accounts / Staff'}
-              {expense.designation ? ` (${expense.designation})` : ''}
-            </p>
-          </div>
-          {expense.advanceFrom && (
-            <div>
-              <p className="text-slate-500">Advance From</p>
-              <p className="font-semibold text-slate-800">{expense.advanceFrom}</p>
-            </div>
+      <PrintMetaGrid
+        left={[
+          { label: 'Voucher No', value: expense.expenseNumber },
+          { label: 'Voucher Date', value: voucherDate },
+          {
+            label: 'Category',
+            value: EXPENSE_CATEGORY_LABEL[expense.category] ?? expense.category,
+          },
+          { label: 'Advance From', value: expense.advanceFrom ?? '—' },
+        ]}
+        right={[
+          { label: 'Submitted By', value: submitter },
+          {
+            label: 'Advance Taken',
+            value:
+              expense.advanceAmount > 0
+                ? `${expense.currency} ${formatMoney(expense.advanceAmount)}`
+                : '—',
+          },
+          { label: 'Bought From', value: expense.boughtFrom ?? '—' },
+          { label: 'Currency', value: expense.currency },
+        ]}
+      />
+
+      <table className="w-full border-collapse border border-slate-900 text-xs">
+        <thead>
+          <tr className="bg-slate-100 text-[11px] font-bold uppercase text-slate-900">
+            <th className="w-10 border border-slate-900 px-2 py-1.5 text-center">SL</th>
+            <th className="border border-slate-900 px-2.5 py-1.5 text-left">
+              DESCRIPTION OF EXPENDITURE
+            </th>
+            <th className="border border-slate-900 px-2.5 py-1.5 text-left">REMARKS</th>
+            <th className="w-32 border border-slate-900 px-2.5 py-1.5 text-right">
+              AMOUNT ({expense.currency})
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {expense.lineItems.length > 0 ? (
+            expense.lineItems.map((line, index) => (
+              <tr key={index}>
+                <td className="border border-slate-900 px-2 py-1.5 text-center align-top">
+                  {index + 1}
+                </td>
+                <td className="border border-slate-900 px-2.5 py-1.5 align-top font-medium text-slate-900">
+                  {line.description}
+                </td>
+                <td className="border border-slate-900 px-2.5 py-1.5 align-top text-slate-700">
+                  {line.remarks ?? '—'}
+                </td>
+                <td className="border border-slate-900 px-2.5 py-1.5 text-right align-top font-mono">
+                  {formatMoney(line.amount)}
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td className="border border-slate-900 px-2 py-1.5 text-center align-top">
+                1
+              </td>
+              <td className="border border-slate-900 px-2.5 py-1.5 align-top font-medium text-slate-900">
+                {expense.title}
+              </td>
+              <td className="border border-slate-900 px-2.5 py-1.5 align-top text-slate-700">
+                {expense.reference ?? expense.notes ?? '—'}
+              </td>
+              <td className="border border-slate-900 px-2.5 py-1.5 text-right align-top font-mono">
+                {formatMoney(expense.amount)}
+              </td>
+            </tr>
           )}
+          <tr className="font-bold text-slate-900">
+            <td colSpan={3} className="border border-slate-900 px-2.5 py-1.5 text-right">
+              Total Amount
+            </td>
+            <td className="border border-slate-900 px-2.5 py-1.5 text-right font-mono">
+              {expense.currency} {formatMoney(expense.amount)}
+            </td>
+          </tr>
           {expense.advanceAmount > 0 && (
-            <div>
-              <p className="text-slate-500">Advance Taken</p>
-              <p className="font-mono font-bold text-slate-900">
-                {expense.currency}{' '}
-                {expense.advanceAmount.toLocaleString(undefined, {
-                  minimumFractionDigits: 2,
-                })}
-              </p>
-            </div>
-          )}
-          {expense.boughtFrom && (
-            <div>
-              <p className="text-slate-500">Bought From / Vendor</p>
-              <p className="font-semibold text-slate-800">{expense.boughtFrom}</p>
-            </div>
-          )}
-        </div>
-
-        <table className="w-full border-collapse text-xs">
-          <thead>
-            <tr className="border-y border-slate-300 bg-emerald-50/60 text-left text-slate-700">
-              <th className="w-12 px-3 py-2 text-center">SL</th>
-              <th className="px-3 py-2">Description of Expenditure</th>
-              <th className="px-3 py-2">Remarks</th>
-              <th className="w-32 px-3 py-2 text-right">
-                Amount ({expense.currency})
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {expense.lineItems.length > 0 ? (
-              expense.lineItems.map((line, index) => (
-                <tr key={index}>
-                  <td className="px-3 py-2 text-center font-mono">{index + 1}</td>
-                  <td className="px-3 py-2 font-medium text-slate-900">
-                    {line.description}
-                  </td>
-                  <td className="px-3 py-2 text-slate-600">
-                    {line.remarks ?? '—'}
-                  </td>
-                  <td className="px-3 py-2 text-right font-mono font-semibold">
-                    {line.amount.toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                    })}
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td className="px-3 py-2 text-center font-mono">1</td>
-                <td className="px-3 py-2 font-medium text-slate-900">
-                  {expense.title}
-                </td>
-                <td className="px-3 py-2 text-slate-600">
-                  {expense.reference ?? expense.notes ?? '—'}
-                </td>
-                <td className="px-3 py-2 text-right font-mono font-semibold">
-                  {expense.amount.toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                  })}
-                </td>
-              </tr>
-            )}
-          </tbody>
-          <tfoot>
-            <tr className="border-t-2 border-slate-300 bg-slate-50 font-bold text-slate-900">
-              <td colSpan={3} className="px-3 py-2.5 text-right">
-                Total Amount
+            <tr className="bg-slate-50 font-bold text-slate-900">
+              <td colSpan={3} className="border border-slate-900 px-2.5 py-1.5 text-right">
+                Net {netPayable >= 0 ? 'Payable' : 'Refundable'} (After Advance)
               </td>
-              <td className="px-3 py-2.5 text-right font-mono text-sm">
-                {expense.currency}{' '}
-                {expense.amount.toLocaleString(undefined, {
-                  minimumFractionDigits: 2,
-                })}
+              <td className="border border-slate-900 px-2.5 py-1.5 text-right font-mono">
+                {expense.currency} {formatMoney(Math.abs(netPayable))}
               </td>
             </tr>
-            {expense.advanceAmount > 0 && (
-              <tr className="bg-emerald-50/40 font-bold text-[#1e7e4e]">
-                <td colSpan={3} className="px-3 py-2 text-right">
-                  Net {netPayable >= 0 ? 'Payable' : 'Refundable'} (After Advance)
-                </td>
-                <td className="px-3 py-2 text-right font-mono">
-                  {expense.currency}{' '}
-                  {Math.abs(netPayable).toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                  })}
-                </td>
-              </tr>
-            )}
-          </tfoot>
-        </table>
+          )}
+        </tbody>
+      </table>
 
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 px-4 py-3 text-xs">
-          <span className="font-bold text-slate-700">Amount in words: </span>
-          <span className="font-semibold italic text-slate-900">
-            {expense.currency === 'BDT'
-              ? bdtAmountToWords(expense.amount)
-              : `USD ${expense.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })} Only`}
-          </span>
-        </div>
+      <p className="mt-3 text-xs font-bold text-slate-900">
+        In Words:{' '}
+        {expense.currency === 'BDT'
+          ? bdtAmountToWords(expense.amount)
+          : `USD ${formatMoney(expense.amount)} Only`}
+      </p>
 
-        <div className="grid grid-cols-3 gap-8 pt-14 text-center text-xs font-semibold text-slate-700">
-          <div className="border-t border-slate-400 pt-2">Debtor / Receiver</div>
-          <div className="border-t border-slate-400 pt-2">Accountant</div>
-          <div className="border-t border-slate-400 pt-2">
-            Authorized Signature
-          </div>
-        </div>
+      <footer className="mt-16 grid grid-cols-3 gap-8 text-center text-xs font-medium text-slate-700">
+        <div className="border-t border-slate-500 pt-2">Debtor / Receiver</div>
+        <div className="border-t border-slate-500 pt-2">Accountant</div>
+        <div className="border-t border-slate-500 pt-2">Authorized Signature</div>
+      </footer>
 
-        <PrintComplianceFooter />
-      </div>
-    </div>
+      <PrintComplianceFooter />
+    </PrintSheetShell>
   );
 }
