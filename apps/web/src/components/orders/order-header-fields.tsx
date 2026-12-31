@@ -2,6 +2,7 @@
 
 import {
   ORDER_PRIORITIES,
+  type BuyingHouseRecord,
   type CompanyRecord,
   type OrderPriority,
 } from '@expotrims/shared-types';
@@ -12,6 +13,7 @@ import type { OrderHeaderState } from './use-order-form';
 
 interface OrderHeaderFieldsProps {
   companies: readonly CompanyRecord[];
+  buyingHouses: readonly BuyingHouseRecord[];
   header: OrderHeaderState;
   onChange: (next: OrderHeaderState) => void;
 }
@@ -23,38 +25,52 @@ const PRIORITY_OPTIONS = ORDER_PRIORITIES.map((priority) => ({
 
 export function OrderHeaderFields({
   companies,
+  buyingHouses,
   header,
   onChange,
 }: OrderHeaderFieldsProps) {
   const companyOptions =
     companies.length > 0
       ? companies.map((company) => ({ value: company.id, label: company.name }))
-      : [{ value: '', label: 'Add an active buyer company first' }];
+      : [{ value: '', label: 'Add an active factory first' }];
+
+  const buyingHouseOptions = [
+    { value: '', label: 'Direct (No buying house)' },
+    ...buyingHouses.map((bh) => ({ value: bh.id, label: bh.name })),
+  ];
 
   return (
     <Card
-      title="Order Header"
-      description="Buyer details, PO reference, style, and target delivery date."
+      title="Order Details"
+      description="Factory, buying house, buyer brand, PO reference, and delivery schedule."
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <SelectField
-          label="Buyer Company"
+          label="Factory"
           options={companyOptions}
           value={header.companyId}
           onChange={(e) => onChange({ ...header, companyId: e.target.value })}
           required
         />
+        <SelectField
+          label="Buying house (Optional)"
+          options={buyingHouseOptions}
+          value={header.buyingHouseId}
+          onChange={(e) =>
+            onChange({ ...header, buyingHouseId: e.target.value })
+          }
+        />
         <InputField
-          label="Buyer PO Number"
+          label="Buyer / Brand"
+          placeholder="H&M / KIABI / Best & Less"
+          value={header.endBuyer}
+          onChange={(e) => onChange({ ...header, endBuyer: e.target.value })}
+        />
+        <InputField
+          label="PO Number"
           placeholder="PO-2026-441"
           value={header.poNumber}
           onChange={(e) => onChange({ ...header, poNumber: e.target.value })}
-        />
-        <InputField
-          label="End Buyer / Brand"
-          placeholder="Best & Less / H&M"
-          value={header.endBuyer}
-          onChange={(e) => onChange({ ...header, endBuyer: e.target.value })}
         />
         <InputField
           label="Style Number"
@@ -87,11 +103,14 @@ export function OrderHeaderFields({
             onChange({ ...header, priority: e.target.value as OrderPriority })
           }
         />
-        <InputField
-          label="Remarks"
-          value={header.remarks}
-          onChange={(e) => onChange({ ...header, remarks: e.target.value })}
-        />
+        <div className="sm:col-span-2 lg:col-span-3">
+          <InputField
+            label="Remarks"
+            placeholder="Special packing, dye lot, or delivery instructions..."
+            value={header.remarks}
+            onChange={(e) => onChange({ ...header, remarks: e.target.value })}
+          />
+        </div>
       </div>
     </Card>
   );

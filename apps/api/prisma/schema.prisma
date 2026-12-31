@@ -449,6 +449,9 @@ model SalesOrderItem {
   deliveredQty    Decimal         @default(0) @db.Decimal(14, 2)
   processingStage ProcessingStage @default(ORDER_RECEIVED)
   hsCode          String?
+  styleNumber     String?
+  poNumber        String?
+  jobNumber       String?
   sizeBreakdown   Json            @default("[]")
   createdAt       DateTime @default(now())
 
